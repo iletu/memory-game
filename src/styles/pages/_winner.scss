@@ -1,0 +1,137 @@
+@use "sass:map";
+@use "../abstracts" as a;
+
+.winner {
+  @include a.flex($direction: column, $gap: 0.75rem);
+  min-height: 100dvh;
+  padding: 2rem 1rem;
+  background: a.$color-dark;
+  color: white;
+  text-align: center;
+  font: 1.25rem a.$font-secondary;
+  --player: #23b6ff;
+  --button: #8de6d7;
+
+  &[data-player="Orange"] { --player: #ff922f; }
+
+  h2 {
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    color: var(--player);
+    outline: none;
+  }
+
+  &__icon {
+    width: clamp(7rem, 25vmin, 16rem);
+    aspect-ratio: 1;
+    margin-block: 1rem;
+    &::before {
+      content: "";
+      display: block;
+      height: 100%;
+      background: var(--player);
+      mask: url("/images/icons/pawn.svg") center / 90% no-repeat;
+    }
+  }
+
+  button {
+    font: 700 1rem a.$font-primary;
+    color: var(--button);
+    background: transparent;
+    border: 2px solid currentColor;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--button);
+      color: #172a30;
+      border-color: var(--button);
+    }
+  }
+
+  &[data-theme="code-vibes"]:not(.winner--draw) {
+    --strip: min(94%, 84rem);
+    --height: min(25vh, 15rem);
+    position: relative;
+    padding-top: var(--height);
+
+    h2 { text-transform: uppercase; }
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: var(--strip);
+      height: var(--height);
+      background: url("/images/icons/confetti.svg") center top / auto 100% repeat-x;
+      pointer-events: none;
+    }
+
+    @media (min-width: map.get(a.$breakpoints, widescreen)) {
+      --strip: 100%;
+    }
+  }
+
+  &[data-theme="gaming"] {
+    background: #294f60;
+    font-family: Consolas, monospace;
+    --button: #ff94bd;
+
+    &:not(.winner--draw) .winner__icon::before {
+      mask: none;
+      background: none;
+      content: "🏆";
+      font-size: clamp(7rem, 25vmin, 16rem);
+      line-height: 1;
+    }
+  }
+
+  &[data-theme="da-projects"] {
+    background: #207792;
+    font-family: a.$font-primary;
+    --button: #d3f4ff;
+    h2 { color: white; }
+    .winner__icon {
+      filter: drop-shadow(2px 0 white) drop-shadow(-2px 0 white)
+        drop-shadow(0 2px white) drop-shadow(0 -2px white);
+    }
+  }
+
+  &[data-theme="food"] {
+    background: #f7f7f7;
+    color: #a64c14;
+    --button: #a64c14;
+    .winner__icon {
+      background: #ffead5;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 10px #64391520;
+    }
+    h2 { color: inherit; font-weight: 400; }
+    button:hover { color: white; }
+  }
+
+  &--draw {
+    --draw: #52d8bf;
+    gap: 0.4rem;
+
+    &[data-theme="gaming"] { --draw: #ff1979; }
+    &[data-theme="da-projects"] { --draw: #ff6048; }
+    &[data-theme="food"] { --draw: #f58329; }
+
+    h2 {
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      line-height: 1;
+    }
+
+    &[data-theme] h2 { color: var(--draw); }
+
+    .winner__icon {
+      width: clamp(9rem, 32vmin, 20rem);
+      aspect-ratio: 1.2;
+
+      &::before {
+        background: var(--draw);
+        mask: url("/images/icons/balance.svg") center / 94% 94% no-repeat;
+      }
+    }
+  }
+}

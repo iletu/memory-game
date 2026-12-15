@@ -120,7 +120,7 @@
                 <span class="settings__divider" aria-hidden="true"></span>
                 <span class="settings__size">Board-16 Cards</span>
               </output>
-              <button type="button" class="settings__start" disabled>
+              <button type="button" class="settings__start">
                 <img src="/images/icons/start.png" alt="" />
                 <span>Start</span>
               </button>
@@ -130,11 +130,43 @@
       </section>
 
       <section id="game" class="game" hidden>
-        <!-- Spielfeld -->
+        <header class="game__header">
+          <div class="game__scores">
+            <span class="game__blue"><span class="game__name">Blue</span> <strong id="blue-score">0</strong></span>
+            <span class="game__orange"><span class="game__name">Orange</span> <strong id="orange-score">0</strong></span>
+          </div>
+          <p class="game__status" role="status"></p>
+          <button type="button" class="game__exit">Exit game</button>
+        </header>
+        <div class="game__board" role="group" aria-label="Memory cards"></div>
+        <dialog class="quit" aria-labelledby="quit-title">
+          <h2 id="quit-title">Are you sure you want to quit the game?</h2>
+          <div class="quit__actions">
+            <button type="button" class="quit__back" autofocus>Back to game</button>
+            <button type="button" class="quit__confirm">Exit game</button>
+          </div>
+        </dialog>
       </section>
 
       <section id="game-over" class="game-over" hidden>
-        <!-- Game Over -->
+        <h2 tabindex="-1" aria-describedby="result">Game over</h2>
+        <p>Final score</p>
+        <div class="game-over__scores">
+          <span>Blue <strong id="final-blue"></strong></span>
+          <span>Orange <strong id="final-orange"></strong></span>
+        </div>
+        <p id="result"></p>
+        <div class="game-over__actions">
+          <button type="button" id="show-winner">Show winner</button>
+          <button type="button" id="replay">Play again</button>
+          <button type="button" id="change-settings">Settings</button>
+        </div>
+      </section>
+      <section id="winner" class="winner" hidden>
+        <p>The winner is</p>
+        <h2 tabindex="-1"></h2>
+        <div class="winner__icon" aria-hidden="true"></div>
+        <button type="button" id="show-score">Back to score</button>
       </section>
     </main>
   </body>

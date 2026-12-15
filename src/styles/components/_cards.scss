@@ -1,0 +1,48 @@
+.card {
+  // Die Abstände abziehen und die restliche Breite auf die Spalten verteilen.
+  width: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  aspect-ratio: 1;
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 50rem;
+
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    backface-visibility: hidden;
+    transition: transform 350ms ease;
+  }
+
+  .card__front {
+    transform: rotateY(-180deg);
+  }
+
+  &--open img {
+    transform: rotateY(180deg);
+  }
+
+  &--open .card__front {
+    transform: rotateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+  }
+}

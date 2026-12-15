@@ -11,7 +11,7 @@ const themeNames = {
   food: "Foods",
 };
 
-const cardCounts = { "4x4": 16, "4x6": 24, "6x6": 36 };
+export const cardCounts = { "4x4": 16, "4x6": 24, "6x6": 36 };
 
 // Die markierten Radio-Buttons enthalten die aktuelle Spielauswahl.
 export function getGameSettings(): GameSettings {
