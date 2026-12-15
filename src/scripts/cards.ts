@@ -1,6 +1,6 @@
-import { cardCounts, type GameSettings } from "./settings";
+import { CARD_COUNTS, type GameSettings } from "./settings";
 
-const motifs = {
+const MOTIFS: Record<GameSettings["theme"], string[]> = {
   "code-vibes": [
     "angular", "bootstrap", "css", "database", "django", "firebase",
     "git", "github", "html", "javascript", "nodejs", "python",
@@ -23,23 +23,24 @@ const motifs = {
   ],
 };
 
-// Von hinten nach vorne für jeden Platz eine zufällige Karte ziehen.
+/** Mischt die Karten direkt im übergebenen Array. */
 function shuffle(cards: string[]): void {
   for (let i = cards.length - 1; i > 0; i--) {
-    const randomIndex = Math.floor(Math.random() * (i + 1));
-    const savedCard = cards[i];
-    cards[i] = cards[randomIndex];
-    cards[randomIndex] = savedCard;
+    const RANDOM_INDEX: number = Math.floor(Math.random() * (i + 1));
+    const SAVED_CARD: string = cards[i];
+    cards[i] = cards[RANDOM_INDEX];
+    cards[RANDOM_INDEX] = SAVED_CARD;
   }
 }
 
+/** Wählt zufällige Motive und legt jedes zweimal ins gemischte Deck. */
 export function createDeck(settings: GameSettings): string[] {
-  const pairCount = cardCounts[settings.boardSize] / 2;
-  const available = [...motifs[settings.theme]];
-  shuffle(available);
+  const PAIR_COUNT: number = CARD_COUNTS[settings.boardSize] / 2;
+  const AVAILABLE: string[] = [...MOTIFS[settings.theme]];
+  shuffle(AVAILABLE);
 
-  const selected = available.slice(0, pairCount);
-  const deck = [...selected, ...selected];
-  shuffle(deck);
-  return deck;
+  const SELECTED: string[] = AVAILABLE.slice(0, PAIR_COUNT);
+  const DECK: string[] = [...SELECTED, ...SELECTED];
+  shuffle(DECK);
+  return DECK;
 }

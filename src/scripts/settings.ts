@@ -4,56 +4,60 @@ export interface GameSettings {
   boardSize: "4x4" | "4x6" | "6x6";
 }
 
-const themeNames = {
+const THEME_NAMES: Record<GameSettings["theme"], string> = {
   "code-vibes": "Code vibes",
   gaming: "Gaming",
   "da-projects": "DA Projects",
   food: "Foods",
 };
 
-export const cardCounts = { "4x4": 16, "4x6": 24, "6x6": 36 };
+export const CARD_COUNTS: Record<GameSettings["boardSize"], number> = { "4x4": 16, "4x6": 24, "6x6": 36 };
 
-// Die markierten Radio-Buttons enthalten die aktuelle Spielauswahl.
+/** Liest den markierten Wert einer Gruppe von Radiobuttons. */
+function selectedValue(name: string): string {
+  const INPUT: HTMLInputElement | null = document.querySelector(`input[name="${name}"]:checked`);
+  if (!INPUT) throw new Error("Auswahl fehlt: " + name);
+  return INPUT.value;
+}
+
+/** Prüft die Auswahl und liefert die Einstellungen für die Runde. */
 export function getGameSettings(): GameSettings {
-  const theme = document.querySelector<HTMLInputElement>('input[name="theme"]:checked')?.value;
-  const player = document.querySelector<HTMLInputElement>('input[name="player"]:checked')?.value;
-  const boardSize = document.querySelector<HTMLInputElement>('input[name="board-size"]:checked')?.value;
-
-  if (theme !== "gaming" && theme !== "da-projects" && theme !== "food" && theme !== "code-vibes") {
+  const THEME: string = selectedValue("theme");
+  const PLAYER: string = selectedValue("player");
+  const BOARD_SIZE: string = selectedValue("board-size");
+  if (THEME !== "gaming" && THEME !== "da-projects" && THEME !== "food" && THEME !== "code-vibes") {
     throw new Error("Unbekanntes Spielthema");
   }
-  if (player !== "blue" && player !== "orange") {
-    throw new Error("Unbekannte Spielerfarbe");
-  }
-  if (boardSize !== "4x4" && boardSize !== "4x6" && boardSize !== "6x6") {
+  if (PLAYER !== "blue" && PLAYER !== "orange") throw new Error("Unbekannte Spielerfarbe");
+  if (BOARD_SIZE !== "4x4" && BOARD_SIZE !== "4x6" && BOARD_SIZE !== "6x6") {
     throw new Error("Unbekannte Spielfeldgröße");
   }
-
-  return { theme, player, boardSize };
+  return { theme: THEME, player: PLAYER, boardSize: BOARD_SIZE };
 }
 
+const PREVIEW: HTMLImageElement = document.querySelector<HTMLImageElement>(".settings__preview")!;
+const THEME_TEXT: Element = document.querySelector(".settings__theme")!;
+const PLAYER_TEXT: Element = document.querySelector(".settings__player")!;
+const SIZE_TEXT: Element = document.querySelector(".settings__size")!;
+
+/** Aktualisiert die Vorschau und die Zusammenfassung der Auswahl. */
 function updateSettings(): void {
-  const preview = document.querySelector<HTMLImageElement>(".settings__preview");
-  const themeText = document.querySelector(".settings__theme");
-  const playerText = document.querySelector(".settings__player");
-  const sizeText = document.querySelector(".settings__size");
-  if (!preview || !themeText || !playerText || !sizeText) return;
+  const SELECTION: GameSettings = getGameSettings();
+  const THEME_NAME: string = THEME_NAMES[SELECTION.theme];
+  const CARD_COUNT: number = CARD_COUNTS[SELECTION.boardSize];
 
-  const settings = getGameSettings();
-  const themeName = themeNames[settings.theme];
-  const cardCount = cardCounts[settings.boardSize];
-
-  preview.src = `/images/previews/themes/${settings.theme}.png`;
-  preview.alt = `${themeName} theme preview`;
-  themeText.textContent = themeName;
-  playerText.textContent = settings.player === "blue" ? "Blue Player" : "Orange Player";
-  sizeText.textContent = `Board-${cardCount} Cards`;
+  PREVIEW.src = `/images/previews/themes/${SELECTION.theme}.png`;
+  PREVIEW.alt = `${THEME_NAME} theme preview`;
+  THEME_TEXT.textContent = THEME_NAME;
+  PLAYER_TEXT.textContent = SELECTION.player === "blue" ? "Blue Player" : "Orange Player";
+  SIZE_TEXT.textContent = `Board-${CARD_COUNT} Cards`;
 }
 
+/** Zeigt die Vorauswahl an und reagiert auf Änderungen. */
 export function initSettings(): void {
-  const form = document.querySelector(".settings__form");
-  if (!form) return;
+  const FORM: Element | null = document.querySelector(".settings__form");
+  if (!FORM) return;
 
   updateSettings();
-  form.addEventListener("change", updateSettings);
+  FORM.addEventListener("change", updateSettings);
 }

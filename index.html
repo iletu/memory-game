@@ -4,16 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Memory Game</title>
+    <link rel="icon" type="image/png" href="/images/icons/controller.png" />
   </head>
   <body>
     <script type="module" src="/src/main.ts"></script>
 
     <main>
+      <h1 class="visually-hidden">Memory Game</h1>
       <!-- Homescreen -->
       <section id="home" class="home">
         <div class="home__content">
           <p class="home__subtitle">It’s play time.</p>
-          <h1 class="home__title">Ready to play?</h1>
+          <h2 class="home__title">Ready to play?</h2>
         </div>
 
         <button type="button" class="home__button">
@@ -29,7 +31,7 @@
 
       <!-- Settings -->
       <section id="settings" class="settings" hidden>
-        <h1 class="settings__title" tabindex="-1">Settings</h1>
+        <h2 class="settings__title" tabindex="-1">Settings</h2>
 
         <form class="settings__form">
           <div class="settings__options">
@@ -130,6 +132,7 @@
       </section>
 
       <section id="game" class="game" hidden>
+        <h2 class="visually-hidden">Memory board</h2>
         <header class="game__header">
           <div class="game__scores">
             <span class="game__blue"><span class="game__name">Blue</span> <strong id="blue-score">0</strong></span>
@@ -164,7 +167,7 @@
       </section>
       <section id="winner" class="winner" hidden>
         <p>The winner is</p>
-        <h2 tabindex="-1"></h2>
+        <h2 tabindex="-1">Round result</h2>
         <div class="winner__icon" aria-hidden="true"></div>
         <button type="button" id="show-score">Back to score</button>
       </section>
