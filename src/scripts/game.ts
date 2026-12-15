@@ -7,24 +7,29 @@ const status = document.querySelector<HTMLElement>(".game__status")!;
 const blueScore = document.getElementById("blue-score")!;
 const orangeScore = document.getElementById("orange-score")!;
 const gameOver = document.getElementById("game-over")!;
+const winner = document.getElementById("winner")!;
 
 let player: GameSettings["player"] = "blue";
 let points = { blue: 0, orange: 0 };
 let firstCard: HTMLButtonElement | null = null;
 let flipTimer: number | undefined;
 
-function showResult(): void {
-  let result = "Draw!";
-  if (points.blue > points.orange) result = "Blue wins!";
-  if (points.orange > points.blue) result = "Orange wins!";
+function getWinner(): "Blue" | "Orange" | null {
+  if (points.blue > points.orange) return "Blue";
+  if (points.orange > points.blue) return "Orange";
+  return null;
+}
 
-  document.getElementById("result")!.textContent = result;
+function updateFinalScore(color: string | null): void {
+  document.getElementById("result")!.textContent = color ? color + " wins!" : "Draw!";
   document.getElementById("final-blue")!.textContent = String(points.blue);
   document.getElementById("final-orange")!.textContent = String(points.orange);
   gameOver.dataset.theme = game.dataset.theme;
-  const winner = document.getElementById("winner")!;
+}
+
+function updateWinnerScreen(color: string | null): void {
   winner.dataset.theme = game.dataset.theme;
-  const draw = points.blue === points.orange;
+  const draw = color === null;
   winner.classList.toggle("winner--draw", draw);
   winner.querySelector("p")!.textContent = draw ? "It’s a" : "The winner is";
   document.getElementById("show-winner")!.textContent = draw ? "Show draw" : "Show winner";
@@ -32,10 +37,16 @@ function showResult(): void {
     delete winner.dataset.player;
     winner.querySelector("h2")!.textContent = "DRAW";
   } else {
-    const color = points.blue > points.orange ? "Blue" : "Orange";
     winner.dataset.player = color;
     winner.querySelector("h2")!.textContent = color + " Player";
   }
+}
+
+function showResult(): void {
+  const color = getWinner();
+  const draw = color === null;
+  updateFinalScore(color);
+  updateWinnerScreen(color);
   stopGame();
   game.hidden = true;
   gameOver.hidden = draw;
@@ -69,16 +80,18 @@ function turnCard(card: HTMLButtonElement, open: boolean): void {
 
 function afterTurn(action: () => void, delay: number): void {
   function finish(): void {
+    // Nach einem Spielabbruch darf der alte Zug nicht mehr ausgeführt werden.
+    if (flipTimer !== timer) return;
     const dialog = game.querySelector<HTMLDialogElement>(".quit")!;
     if (dialog.open) {
       dialog.addEventListener("close", finish, { once: true });
       return;
     }
-    if (flipTimer === undefined) return;
     flipTimer = undefined;
     action();
   }
-  flipTimer = window.setTimeout(finish, delay);
+  const timer = window.setTimeout(finish, delay);
+  flipTimer = timer;
 }
 
 function selectCard(card: HTMLButtonElement): void {

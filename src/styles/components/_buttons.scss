@@ -50,16 +50,23 @@
     .home__arrow {
       width: a.px-to-rem(26);
     }
+  }
 
+  @media (hover: hover) {
     &:hover {
-      .home__controller {
-        transform: rotate(-20deg);
-      }
-
       .home__arrow {
         content: url("/images/icons/arrow-hover.png");
-        // transform: translateX(a.px-to-rem(3));
       }
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .home__controller {
+      transition: transform 180ms ease;
+    }
+
+    &:hover .home__controller {
+      transform: rotate(-20deg);
     }
   }
 }
