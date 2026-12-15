@@ -135,4 +135,22 @@
       flex-wrap: wrap;
     }
   }
+
+  @media (min-width: 30rem) and (max-height: 34rem) and (orientation: landscape) {
+    .game__header { padding: 0.375rem; }
+    .game__status {
+      padding: 0;
+      border: 0;
+      font-size: 1rem;
+    }
+
+    .game__player {
+      min-width: 0;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      gap: 0;
+      font-size: 0;
+    }
+  }
 }
