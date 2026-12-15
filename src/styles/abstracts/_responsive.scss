@@ -1,0 +1,11 @@
+@use "sass:map";
+@use "breakpoints" as bp;
+
+@mixin respond($minsize, $maxsize) {
+  $min: map.get(bp.$breakpoints, $minsize);
+  $max: map.get(bp.$breakpoints, $maxsize);
+
+  @media screen and ($min < width <= $max) {
+    @content;
+  }
+}

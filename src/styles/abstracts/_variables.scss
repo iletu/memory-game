@@ -1,3 +1,16 @@
 // Typography
 $font-primary: "Almarai", sans-serif;
 $font-secondary: "Red Rose", sans-serif;
+
+// Base colors
+$color-dark: #303131;
+$color-light: #ffffff;
+$color-yellow: #f0ea6e;
+
+// Global colors
+$color-background: $color-dark;
+$color-text-primary: $color-light;
+
+// Buttons
+$color-button-primary: $color-yellow;
+$color-button-text: $color-dark;
