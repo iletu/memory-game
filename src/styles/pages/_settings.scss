@@ -1,5 +1,9 @@
 @use "../abstracts" as a;
 
+html:has(.settings:not([hidden])) {
+  scrollbar-gutter: stable;
+}
+
 .settings {
   max-width: 82rem;
   margin: 0 auto;
@@ -32,6 +36,7 @@
   }
 
   &__details {
+    container-type: inline-size;
     @include a.flex($justify: space-between, $direction: column, $gap: 2.75rem);
     width: 41.25rem;
     min-width: 0;
@@ -39,12 +44,14 @@
 
   &__preview {
     width: min(100%, 28.75rem);
+    aspect-ratio: 460 / 412;
     border-radius: 1rem;
   }
 
   &__options {
     @include a.flex($justify: space-between, $align: flex-start, $direction: column, $gap: 3.5rem);
-    min-width: 0;
+    width: min(100%, 20rem);
+    flex-shrink: 0;
   }
 
   &__group {
@@ -114,12 +121,18 @@
     }
   }
 
-  &__option:has(input:checked)::after {
+  // Platz für die gelbe Markierung auch bei nicht gewählten Optionen freihalten.
+  &__option::after {
     content: "";
+    visibility: hidden;
     width: 3.125rem;
     height: 1.125rem;
     background: a.$color-yellow;
     clip-path: polygon(0 42%, 65% 42%, 82% 0, 100% 50%, 82% 100%, 65% 58%, 0 58%);
+  }
+
+  &__option:has(input:checked)::after {
+    visibility: visible;
   }
 
   &__actions {
@@ -134,11 +147,25 @@
   &__summary {
     @include a.flex($gap: 0.75rem);
     font-size: clamp(1rem, 1.55vw, 1.25rem);
-    flex-wrap: wrap;
+    text-align: center;
 
     span {
       white-space: nowrap;
+      flex-shrink: 0;
     }
+  }
+
+  // Auch bei kurzen Namen den Platz für die längste Auswahl reservieren.
+  &__theme {
+    width: 5.5em;
+  }
+
+  &__player {
+    width: 6.75em;
+  }
+
+  &__size {
+    width: 7em;
   }
 
   &__divider {
@@ -170,7 +197,7 @@
       font-size: 1.125rem;
     }
 
-    &__option:has(input:checked)::after {
+    &__option::after {
       width: 1.5rem;
     }
   }
@@ -190,9 +217,16 @@
     }
   }
 
-  @include a.respond(start, mobile) {
+  @container (max-width: 25rem) {
     &__summary {
       flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__theme,
+    &__player,
+    &__size {
+      width: 7em;
     }
 
     &__divider {
