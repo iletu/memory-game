@@ -1,0 +1,28 @@
+@use "../abstracts" as a;
+
+.home {
+  background-color: a.$color-background;
+  background-image: url("/images/icons/controller-background.svg");
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: clamp(a.px-to-rem(150), 25vw, a.px-to-rem(363)) auto;
+  min-height: 100dvh;
+  padding: a.px-to-rem(16);
+
+  @include a.flex($direction: column, $gap: a.px-to-rem(48));
+
+  &__content {
+    color: a.$color-text-primary;
+    text-align: center;
+  }
+
+  &__subtitle {
+    font-size: clamp(a.px-to-rem(20), 4vw, a.px-to-rem(48));
+    text-align: left;
+    line-height: 1;
+  }
+
+  &__title {
+    font-size: clamp(a.px-to-rem(40), 10vw, a.px-to-rem(140));
+  }
+}

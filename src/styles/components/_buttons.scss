@@ -1,0 +1,42 @@
+@use "../abstracts" as a;
+
+.home__button {
+  @include a.flex($gap: a.px-to-rem(20));
+
+  width: fit-content;
+  padding: a.px-to-rem(24);
+  background-color: a.$color-button-primary;
+  color: a.$color-button-text;
+  border: none;
+  cursor: pointer;
+
+  font-family: a.$font-secondary;
+  font-size: a.px-to-rem(40);
+  font-weight: 700;
+  line-height: 1;
+
+  @include a.respond(start, desktop) {
+    font-size: a.px-to-rem(28);
+    padding: a.px-to-rem(16);
+    gap: a.px-to-rem(12);
+
+    .home__controller {
+      width: a.px-to-rem(32);
+    }
+
+    .home__arrow {
+      width: a.px-to-rem(26);
+    }
+
+    &:hover {
+      .home__controller {
+        transform: rotate(-20deg);
+      }
+
+      .home__arrow {
+        content: url("/images/icons/arrow-hover.png");
+        // transform: translateX(a.px-to-rem(3));
+      }
+    }
+  }
+}

@@ -6,8 +6,38 @@
     <title>Memory Game</title>
   </head>
   <body>
-    <img src="bg-card.png" alt="" />
-    <h1 id="h1_Hallo">Hallo</h1>
     <script type="module" src="/src/main.ts"></script>
+
+    <main>
+      <!-- Homescreen -->
+      <section id="home" class="home">
+        <div class="home__content">
+          <p class="home__subtitle">It’s play time.</p>
+          <h1 class="home__title">Ready to play?</h1>
+        </div>
+
+        <button type="button" class="home__button">
+          <img
+            src="/images/icons/controller.png"
+            alt=""
+            class="home__controller"
+          />
+          <span>Play</span>
+          <img src="/images/icons/arrow.png" alt="" class="home__arrow" />
+        </button>
+      </section>
+
+      <section id="settings" class="settings" hidden>
+        <!-- Settings -->
+      </section>
+
+      <section id="game" class="game" hidden>
+        <!-- Spielfeld -->
+      </section>
+
+      <section id="game-over" class="game-over" hidden>
+        <!-- Game Over -->
+      </section>
+    </main>
   </body>
 </html>
