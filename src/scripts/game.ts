@@ -18,14 +18,14 @@ let points: Record<GameSettings["player"], number> = { blue: 0, orange: 0 };
 let firstCard: HTMLButtonElement | null = null;
 let flipTimer: number | undefined;
 
-/** Gibt bei Gleichstand null zurück, sonst die siegreiche Farbe. */
+/** Returns the winner's color or null if the game ends in a draw. */
 function getWinner(): "Blue" | "Orange" | null {
   if (points.blue > points.orange) return "Blue";
   if (points.orange > points.blue) return "Orange";
   return null;
 }
 
-/** Überträgt beide Punktestände und das Ergebnis in die Übersicht. */
+/** Shows both scores and the result. */
 function updateFinalScore(color: string | null): void {
   document.getElementById("result")!.textContent = color ? color + " wins!" : "Draw!";
   document.getElementById("final-blue")!.textContent = String(points.blue);
@@ -33,7 +33,7 @@ function updateFinalScore(color: string | null): void {
   GAME_OVER.dataset.theme = GAME.dataset.theme;
 }
 
-/** Bereitet die Siegeransicht oder die Waage bei Gleichstand vor. */
+/** Sets up the screen for a win or a draw. */
 function updateWinnerScreen(color: string | null): void {
   WINNER.dataset.theme = GAME.dataset.theme;
   const DRAW: boolean = color === null;
@@ -49,7 +49,7 @@ function updateWinnerScreen(color: string | null): void {
   }
 }
 
-/** Öffnet bei Gleichstand direkt die Waage, sonst die Punkteübersicht. */
+/** Shows the draw screen for a tie or the final scores for a win. */
 function showResult(): void {
   const WINNING_COLOR: string | null = getWinner();
   const DRAW: boolean = WINNING_COLOR === null;
@@ -63,12 +63,12 @@ function showResult(): void {
   SCREEN.querySelector("h2")?.focus();
 }
 
-/** Aktualisiert die Punkte und erkennt das letzte Paar. */
+/** Updates the scores and checks if all pairs are found. */
 function updateHeader(): void {
   BLUE_SCORE.textContent = String(points.blue);
   ORANGE_SCORE.textContent = String(points.orange);
   if (points.blue + points.orange === BOARD.childElementCount / 2) {
-    // Das letzte Paar kurz sichtbar lassen.
+    // Keep the last pair visible for a moment.
     STATUS.textContent = "Game over";
     afterTurn(showResult, RESULT_DELAY_MS);
     return;
@@ -77,7 +77,7 @@ function updateHeader(): void {
   showCurrentPlayer();
 }
 
-/** Zeigt die Farbe des Spielers an, der am Zug ist. */
+/** Shows whose turn it is. */
 function showCurrentPlayer(): void {
   const PLAYER_NAME: HTMLSpanElement = document.createElement("span");
   PLAYER_NAME.className = "game__player";
@@ -86,18 +86,18 @@ function showCurrentPlayer(): void {
   STATUS.replaceChildren("Current player: ", PLAYER_NAME);
 }
 
-/** Ändert die sichtbare Kartenseite und die Beschriftung für Screenreader. */
+/** Turns the card and updates its label for screen readers. */
 function turnCard(card: HTMLButtonElement, open: boolean): void {
   card.classList.toggle("card--open", open);
   const LABEL: string | undefined = open ? card.dataset.motif : "Face down";
   card.setAttribute("aria-label", `Card ${card.dataset.number}: ${LABEL}`);
 }
 
-/** Verzögert die Aktion und wartet bei offenem Dialog auf die Rückkehr. */
+/** Waits before running an action. If the dialog is open, waits for it to close. */
 function afterTurn(action: () => void, delay: number): void {
   const TIMER: number = window.setTimeout(finish, delay);
   flipTimer = TIMER;
-  /** Führt den noch gültigen Zug nach dem Schließen des Dialogs fort. */
+  /** Runs the action only if the turn is still active. */
   function finish(): void {
     if (flipTimer !== TIMER) return;
     if (QUIT_DIALOG.open) {
@@ -109,7 +109,7 @@ function afterTurn(action: () => void, delay: number): void {
   }
 }
 
-/** Merkt sich die erste Karte und startet bei der zweiten den Vergleich. */
+/** Saves the first card and compares it with the second card. */
 function selectCard(card: HTMLButtonElement): void {
   if (flipTimer !== undefined || card.classList.contains("card--open")) return;
   turnCard(card, true);
@@ -124,7 +124,7 @@ function selectCard(card: HTMLButtonElement): void {
   compareCards(FIRST_CHOICE, card);
 }
 
-/** Wertet ein Paar oder plant das Zurückdrehen beider Karten. */
+/** Gives a point for a match or sets a timer to hide both cards. */
 function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   if (previous.dataset.motif === card.dataset.motif) {
     points[player]++;
@@ -137,7 +137,7 @@ function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): voi
   afterTurn(() => hidePair(previous, card), MISMATCH_DELAY_MS);
 }
 
-/** Verdeckt einen Fehlversuch und wechselt den Spieler. */
+/** Turns both cards face down and switches players. */
 function hidePair(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   turnCard(previous, false);
   turnCard(card, false);
@@ -145,7 +145,7 @@ function hidePair(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   updateHeader();
 }
 
-/** Erstellt ein dekoratives Bild. Die Karte selbst trägt die Beschriftung. */
+/** Creates a card image. The card button has the label. */
 function createImage(path: string): HTMLImageElement {
   const IMAGE: HTMLImageElement = new Image();
   IMAGE.src = path;
@@ -153,7 +153,7 @@ function createImage(path: string): HTMLImageElement {
   return IMAGE;
 }
 
-/** Fügt eine verdeckte Karte mit Vorderseite und Rückseite zum Spielfeld hinzu. */
+/** Adds a face-down card to the board. */
 function addCard(folder: string, motif: string, number: number): void {
   const NEW_CARD: HTMLButtonElement = document.createElement("button");
   NEW_CARD.type = "button";
@@ -169,7 +169,7 @@ function addCard(folder: string, motif: string, number: number): void {
   BOARD.append(NEW_CARD);
 }
 
-/** Beginnt eine neue Runde mit den gewählten Einstellungen. */
+/** Starts a new round with the chosen settings. */
 export function startGame(): void {
   const SETTINGS: GameSettings = getGameSettings();
   const DECK: string[] = createDeck(SETTINGS);
@@ -184,7 +184,7 @@ export function startGame(): void {
   BOARD.querySelector("button")?.focus();
 }
 
-/** Verwirft ausstehende Aktionen und leert das Spielfeld. */
+/** Cancels the timer and clears the board. */
 export function stopGame(): void {
   window.clearTimeout(flipTimer);
   flipTimer = undefined;

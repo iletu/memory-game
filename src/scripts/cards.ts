@@ -23,7 +23,7 @@ const MOTIFS: Record<GameSettings["theme"], string[]> = {
   ],
 };
 
-/** Mischt die Karten direkt im übergebenen Array. */
+/** Shuffles the cards in the same array. */
 function shuffle(cards: string[]): void {
   for (let i = cards.length - 1; i > 0; i--) {
     const RANDOM_INDEX: number = Math.floor(Math.random() * (i + 1));
@@ -33,7 +33,7 @@ function shuffle(cards: string[]): void {
   }
 }
 
-/** Wählt zufällige Motive und legt jedes zweimal ins gemischte Deck. */
+/** Picks random images, adds two of each, and shuffles the cards. */
 export function createDeck(settings: GameSettings): string[] {
   const PAIR_COUNT: number = CARD_COUNTS[settings.boardSize] / 2;
   const AVAILABLE: string[] = [...MOTIFS[settings.theme]];

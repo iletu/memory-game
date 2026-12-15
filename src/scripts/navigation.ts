@@ -13,7 +13,7 @@ const SETTINGS: HTMLElement | null = document.getElementById("settings");
 const PLAY_BUTTON: HTMLButtonElement | null =
   document.querySelector<HTMLButtonElement>(".home__button");
 
-/** Öffnet die Einstellungen und fokussiert die Überschrift. */
+/** Opens the settings and moves focus to the heading. */
 function showSettings(): void {
   if (!HOME || !SETTINGS) return;
 
@@ -23,7 +23,7 @@ function showSettings(): void {
   SETTINGS.querySelector<HTMLElement>(".settings__title")?.focus();
 }
 
-/** Öffnet die zum Thema passende Abfrage zum Spielabbruch. */
+/** Asks the player to confirm before leaving the game. */
 function askToQuit(): void {
   const THEME: string | undefined = GAME?.dataset.theme;
   BACK_BUTTON.textContent = THEME === "gaming" || THEME === "food" ? "No, back to game" : "Back to game";
@@ -31,7 +31,7 @@ function askToQuit(): void {
   QUIT_DIALOG.showModal();
 }
 
-/** Wechselt von den Einstellungen oder dem Ergebnis zum Spielfeld. */
+/** Opens the board and starts a new round. */
 function showGame(): void {
   if (!SETTINGS || !GAME) return;
   SETTINGS.hidden = true;
@@ -40,21 +40,21 @@ function showGame(): void {
   startGame();
 }
 
-/** Zeigt den Sieger oder das Unentschieden. */
+/** Shows the winner or the draw screen. */
 function showWinner(): void {
   GAME_OVER.hidden = true;
   WINNER.hidden = false;
   WINNER.querySelector("h2")?.focus();
 }
 
-/** Kehrt zur Punkteübersicht zurück. */
+/** Goes back to the final scores. */
 function showScore(): void {
   WINNER.hidden = true;
   GAME_OVER.hidden = false;
   document.getElementById("show-winner")?.focus();
 }
 
-/** Beendet die Runde und öffnet die Einstellungen. */
+/** Ends the round and opens the settings. */
 function confirmQuit(): void {
   if (!GAME) return;
   QUIT_DIALOG.close();
@@ -63,7 +63,7 @@ function confirmQuit(): void {
   showSettings();
 }
 
-/** Verbindet die Schaltflächen einmalig mit den Ansichten. */
+/** Sets up the buttons that switch screens or open the exit dialog. */
 export function initNavigation(): void {
   document.getElementById("show-winner")!.addEventListener("click", showWinner);
   document.getElementById("show-score")!.addEventListener("click", showScore);

@@ -13,14 +13,14 @@ const THEME_NAMES: Record<GameSettings["theme"], string> = {
 
 export const CARD_COUNTS: Record<GameSettings["boardSize"], number> = { "4x4": 16, "4x6": 24, "6x6": 36 };
 
-/** Liest den markierten Wert einer Gruppe von Radiobuttons. */
+/** Reads the selected value from a group of radio buttons. */
 function selectedValue(name: string): string {
   const INPUT: HTMLInputElement | null = document.querySelector(`input[name="${name}"]:checked`);
   if (!INPUT) throw new Error("Auswahl fehlt: " + name);
   return INPUT.value;
 }
 
-/** Prüft die Auswahl und liefert die Einstellungen für die Runde. */
+/** Checks the selected options and returns the game settings. */
 export function getGameSettings(): GameSettings {
   const THEME: string = selectedValue("theme");
   const PLAYER: string = selectedValue("player");
@@ -40,7 +40,7 @@ const THEME_TEXT: Element = document.querySelector(".settings__theme")!;
 const PLAYER_TEXT: Element = document.querySelector(".settings__player")!;
 const SIZE_TEXT: Element = document.querySelector(".settings__size")!;
 
-/** Aktualisiert die Vorschau und die Zusammenfassung der Auswahl. */
+/** Updates the preview and the list of selected options. */
 function updateSettings(): void {
   const SELECTION: GameSettings = getGameSettings();
   const THEME_NAME: string = THEME_NAMES[SELECTION.theme];
@@ -53,7 +53,7 @@ function updateSettings(): void {
   SIZE_TEXT.textContent = `Board-${CARD_COUNT} Cards`;
 }
 
-/** Zeigt die Vorauswahl an und reagiert auf Änderungen. */
+/** Shows the default settings and listens for changes. */
 export function initSettings(): void {
   const FORM: Element | null = document.querySelector(".settings__form");
   if (!FORM) return;
