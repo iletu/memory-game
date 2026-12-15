@@ -1,0 +1,51 @@
+@use "../abstracts" as a;
+
+/* red-rose-regular - latin */
+@font-face {
+  font-family: "Red Rose";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/red-rose-v25-latin/red-rose-v25-latin-regular.woff2")
+    format("woff2");
+}
+
+/* red-rose-700 - latin */
+@font-face {
+  font-family: "Red Rose";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/red-rose-v25-latin/red-rose-v25-latin-700.woff2")
+    format("woff2");
+}
+
+/* almarai-regular - latin */
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/almarai-v19-latin/almarai-v19-latin-regular.woff2")
+    format("woff2");
+}
+
+/* almarai-700 - latin */
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/almarai-v19-latin/almarai-v19-latin-700.woff2")
+    format("woff2");
+}
+
+body {
+  font-family: a.$font-primary;
+}
+
+h1 {
+  font-family: a.$font-secondary;
+  font-weight: 700;
+  line-height: 1;
+}
