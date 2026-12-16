@@ -20,6 +20,7 @@ export const CARD_COUNTS: Record<GameSettings["boardSize"], number> = { "4x4": 1
  * Finds the selected option, if any.
  *
  * @param name - The name of the radio button group to search.
+ * @returns The checked radio button, or null if none is selected.
  */
 function selectedOption(name: string): HTMLInputElement | null {
   return document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
@@ -29,6 +30,7 @@ function selectedOption(name: string): HTMLInputElement | null {
  * Reads a required choice when the game starts.
  *
  * @param name - The name of the radio button group to read.
+ * @returns The value of the checked radio button.
  */
 function selectedValue(name: string): string {
   const INPUT: HTMLInputElement | null = selectedOption(name);
@@ -36,18 +38,26 @@ function selectedValue(name: string): string {
   return INPUT.value;
 }
 
-/** Reads the starting player. */
+/**
+ * Reads the starting player.
+ *
+ * @returns The color that plays first.
+ */
 function getPlayer(): GameSettings["player"] {
   const PLAYER: string = selectedValue("player");
   if (PLAYER !== "blue" && PLAYER !== "orange") throw new Error("Unbekannte Spielerfarbe");
   return PLAYER;
 }
 
-/** Reads the board size. */
+/**
+ * Reads the board size.
+ *
+ * @returns The selected board size, for example 4x4.
+ */
 export function getBoardSize(): GameSettings["boardSize"] {
   const BOARD_SIZE: string = selectedValue("board-size");
   if (BOARD_SIZE !== "4x4" && BOARD_SIZE !== "4x6" && BOARD_SIZE !== "6x6") {
-    throw new Error("Unbekannte SpielfeldgrÃ¶ÃŸe");
+    throw new Error("Unbekannte Spielfeldgröße");
   }
   return BOARD_SIZE;
 }
@@ -55,20 +65,30 @@ export function getBoardSize(): GameSettings["boardSize"] {
 export const PREVIEW_SECONDS: Record<GameSettings["boardSize"], number> = { "4x4": 5, "4x6": 8, "6x6": 12 };
 
 /**
- * Adds two extra moves to the number of pairs.
+ * Calculates the move limit for a challenge.
+ *
  * @param size - The selected board size.
+ * @returns The number of pairs plus two extra moves.
  */
 export function moveLimit(size: GameSettings["boardSize"]): number {
   return CARD_COUNTS[size] / 2 + 2;
 }
 
-/** Reads the selected game mode. */
+/**
+ * Reads the selected game mode.
+ *
+ * @returns The selected mode, or null if no valid mode is selected.
+ */
 function getMode(): GameSettings["mode"] | null {
   const MODE = selectedOption("mode")?.value;
   return MODE === "solo" || MODE === "duo" || MODE === "challenge" ? MODE : null;
 }
 
-/** Checks the choices before starting a game. */
+/**
+ * Checks the choices before starting a game.
+ *
+ * @returns The mode, theme, starting color and board size.
+ */
 export function getGameSettings(): GameSettings {
   const THEME: string = selectedValue("theme");
   if (!isTheme(THEME)) throw new Error("Unbekanntes Spielthema");
@@ -82,6 +102,7 @@ export function getGameSettings(): GameSettings {
  * Checks if the value is one of the four themes.
  *
  * @param value - The value to check against the available themes.
+ * @returns True if the game supports this theme.
  */
 function isTheme(value: string): value is GameSettings["theme"] {
   return Object.hasOwn(THEME_NAMES, value);
@@ -139,9 +160,10 @@ function highlightOptions(hovered?: HTMLInputElement): void {
 }
 
 /**
- * Shows the player name or a placeholder before selection.
+ * Builds the starting player label for the settings summary.
  *
  * @param option - The selected player option, or null if no player is selected.
+ * @returns The player label, or Player if no color is selected.
  */
 function getPlayerLabel(option: HTMLInputElement | null): string {
   if (option?.value === "blue") return "Blue Player";
@@ -178,7 +200,7 @@ function enableHover(input: HTMLInputElement): void {
   });
 }
 
-/** Disables the largest board on phones in both orientations. */
+/** Disables 36 cards when the shorter side of the window is 480 pixels or less. */
 function initBoardSizes(): void {
   const PHONE: MediaQueryList = window.matchMedia("(max-width: 480px), (max-height: 480px)");
   const LARGE: HTMLInputElement = document.querySelector<HTMLInputElement>('input[value="6x6"]')!;

@@ -15,13 +15,21 @@ let moves: Record<Player, number> = { blue: 0, orange: 0 };
 const SOLO_INPUT: HTMLInputElement = document.querySelector<HTMLInputElement>("#name-solo")!;
 let blueName: string = "Blue";
 
-/** Counts full seconds without relying on the number of timer updates. */
+/**
+ * Counts full seconds without relying on the number of timer updates.
+ *
+ * @returns Full seconds since the first move began, or zero before it starts.
+ */
 function elapsedSeconds(): number {
   if (startedAt === null) return 0;
   return Math.floor((performance.now() - startedAt) / SECOND_MS);
 }
 
-/** Shows the time and returns the same value for the highscore list. */
+/**
+ * Shows the time and returns the same value for the highscore list.
+ *
+ * @returns The time shown on the clock, in seconds.
+ */
 function updateClock(): number {
   const SECONDS: number = elapsedSeconds();
   CLOCK.textContent = formatTime(SECONDS);
@@ -43,8 +51,10 @@ export function stopClock(): void {
 }
 
 /**
- * Shows the name, color and move count for one player.
+ * Builds the move label for one player.
+ *
  * @param color - The player whose moves are shown.
+ * @returns The name or color followed by the move count.
  */
 function moveLabel(color: Player): string {
   const COUNT: number = moves[color];
@@ -53,18 +63,26 @@ function moveLabel(color: Player): string {
   return NAME + " · " + COUNT + " " + UNIT;
 }
 
-/** Shows the time to beat for this board size. */
+/**
+ * Shows the time to beat for this board size.
+ *
+ * @returns The best time for this board or a first-round message.
+ */
 function targetLabel(): string {
   if (target === null) return "First run";
   return "Best · " + formatTime(target);
 }
 
-/** Returns the number of moves left in the challenge. */
+/**
+ * Checks how many challenge moves are still available.
+ *
+ * @returns The move limit minus the moves used.
+ */
 export function remainingMoves(): number {
   return moveLimit(boardSize) - moves.blue;
 }
 
-/** Shows the moves and either the best time or the second player. */
+/** Updates the move counts, best time or moves left for the current mode. */
 function updateMoves(): void {
   if (mode === "challenge") {
     LIVE.querySelector("span:first-child")!.textContent = "Moves: " + moves.blue + " / " + moveLimit(boardSize);
@@ -77,6 +95,7 @@ function updateMoves(): void {
 
 /**
  * Resets all counters before showing the cards.
+ *
  * @param settings - The mode and board size for this round.
  */
 export function resetStats(settings: GameSettings): void {
@@ -92,13 +111,18 @@ export function resetStats(settings: GameSettings): void {
   updateMoves();
 }
 
-/** Returns the solo player's name for the result screen. */
+/**
+ * Reads the solo name saved at the start of the round.
+ *
+ * @returns The name entered in the settings.
+ */
 export function soloName(): string {
   return blueName;
 }
 
 /**
  * Counts one move after two different cards have been opened.
+ *
  * @param player - The player who opened the cards.
  */
 export function countMove(player: Player): void {

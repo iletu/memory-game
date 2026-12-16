@@ -45,6 +45,7 @@ function shuffle(cards: string[]): void {
  * Picks random images, adds two of each, and shuffles the cards.
  *
  * @param settings - The theme and board size used to build the deck.
+ * @returns A shuffled list with two cards for each picture.
  */
 export function createDeck(settings: GameSettings): string[] {
   const PAIR_COUNT: number = CARD_COUNTS[settings.boardSize] / 2;

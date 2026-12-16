@@ -18,7 +18,11 @@ let firstCard: HTMLButtonElement | null = null;
 let previewTimer: number | undefined;
 let flipTimer: number | undefined;
 
-/** Returns the winner's color or null if the game ends in a draw. */
+/**
+ * Compares the scores of both players.
+ *
+ * @returns The winning color, or null for a draw.
+ */
 function getWinner(): "Blue" | "Orange" | null {
   if (points.blue > points.orange) return "Blue";
   if (points.orange > points.blue) return "Orange";
@@ -67,7 +71,7 @@ function showChallengeResult(): void {
   WINNER.dataset.player = WON ? "Blue" : "Orange";
 }
 
-/** Opens solo results directly and shows the scores first for two players. */
+/** Shows the score screen only in two-player mode. Other modes go straight to the result. */
 function showFinalScore(): void {
   GAME.hidden = true;
   if (GAME.dataset.mode !== "duo") {
@@ -82,7 +86,7 @@ function showFinalScore(): void {
   window.setTimeout(showResult, SCORE_DURATION_MS);
 }
 
-/** Slides the result over the scores unless the player prefers less motion. */
+/** Shows the result and buttons for the current mode. */
 function showResult(): void {
   updateWinnerScreen(getWinner());
   WINNER.dataset.mode = GAME.dataset.mode;
@@ -116,13 +120,17 @@ function updateScores(): void {
   ORANGE_SCORE.textContent = String(points.orange);
 }
 
-/** Each point counts as one pair. */
+/**
+ * Compares the total score with the number of pairs on the board.
+ *
+ * @returns True if every pair has been found.
+ */
 function allPairsFound(): boolean {
   const PAIRS: number = BOARD.childElementCount / 2;
   return points.blue + points.orange === PAIRS;
 }
 
-/** Keeps the last pair visible before showing the result. */
+/** Keeps the last two cards visible briefly before showing the result. */
 function finishRound(): void {
   finishStats();
   STATUS.textContent = allPairsFound() ? "All pairs found!" : "No moves left";
@@ -197,7 +205,7 @@ function selectCard(card: HTMLButtonElement): void {
 }
 
 /**
- * Gives a point for a match or sets a timer to hide both cards.
+ * Counts the move, checks for a match and ends the round if needed.
  *
  * @param previous - The first card the player opened.
  * @param card - The second card to check for a match.
@@ -218,7 +226,7 @@ function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): voi
 }
 
 /**
- * Turns both cards face down and switches players.
+ * Hides both cards and switches turns only in two-player mode.
  *
  * @param previous - The first card in the mismatched pair.
  * @param card - The second card in the mismatched pair.
@@ -236,6 +244,7 @@ function hidePair(previous: HTMLButtonElement, card: HTMLButtonElement): void {
  * Creates a card image. The card button has the label.
  *
  * @param path - The path to the image file.
+ * @returns The image for one side of the card.
  */
 function createImage(path: string): HTMLImageElement {
   const IMAGE: HTMLImageElement = new Image();
@@ -266,14 +275,19 @@ function addCard(folder: string, motif: string, number: number): void {
   BOARD.append(NEW_CARD);
 }
 
-/** Checks the move limit only in challenge mode. */
+/**
+ * Checks the move limit only in challenge mode.
+ *
+ * @returns True if the challenge has no moves left.
+ */
 function outOfMoves(): boolean {
   return GAME.dataset.mode === "challenge" && remainingMoves() === 0;
 }
 
 /**
  * Shows all cards and locks them until the countdown ends.
- * @param seconds - Time to memorize the cards.
+ *
+ * @param seconds - Seconds left to memorize the cards. Zero hides them.
  */
 function previewCards(seconds: number): void {
   const OPEN: boolean = seconds > 0;
@@ -302,7 +316,7 @@ export function startGame(): void {
   BOARD.querySelector("button")?.focus();
 }
 
-/** Cancels the timer and clears the board. */
+/** Stops the clock, cancels pending card flips and clears the board. */
 export function stopGame(): void {
   stopClock();
   window.clearTimeout(previewTimer);

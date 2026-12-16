@@ -19,7 +19,9 @@ const BEST_TIMES: Map<string, number> = new Map();
 
 /**
  * Reads the fastest solo round, even if it is outside the top five.
+ *
  * @param size - The selected board size.
+ * @returns The fastest time in seconds, or null if no time is available.
  */
 export function bestTime(size: BoardSize): number | null {
   const CACHED: number | undefined = BEST_TIMES.get(size);
@@ -34,8 +36,10 @@ export function bestTime(size: BoardSize): number | null {
 }
 
 /**
- * Shows the time in minutes and seconds.
+ * Formats the game clock in minutes and seconds.
+ *
  * @param seconds - Full seconds since the first card was opened.
+ * @returns The time as text, for example 02:05.
  */
 export function formatTime(seconds: number): string {
   const MINUTES: number = Math.floor(seconds / SECONDS_PER_MINUTE);
@@ -45,7 +49,9 @@ export function formatTime(seconds: number): string {
 
 /**
  * Checks a saved score before showing it.
+ *
  * @param entry - A value read from the browser.
+ * @returns True if the name, moves and time are valid.
  */
 function isScore(entry: unknown): entry is Score {
   if (!entry || typeof entry !== "object") return false;
@@ -57,7 +63,9 @@ function isScore(entry: unknown): entry is Score {
 
 /**
  * Reads the scores for one board size.
+ *
  * @param size - The board size, for example 4x4.
+ * @returns The valid scores, or an empty list if none are available.
  */
 function readScores(size: string): Score[] {
   const TEMPORARY: Score[] | undefined = SESSION.get(size);
@@ -73,8 +81,10 @@ function readScores(size: string): Score[] {
 
 /**
  * Ranks fewer moves first. Time breaks a tie.
+ *
  * @param first - The first score to compare.
  * @param second - The second score to compare.
+ * @returns A negative number if the first score wins, a positive number if the second wins, or zero for a tie.
  */
 function compareScores(first: Score, second: Score): number {
   if (first.moves !== second.moves) return first.moves - second.moves;
@@ -83,6 +93,7 @@ function compareScores(first: Score, second: Score): number {
 
 /**
  * Keeps the five best scores for this board size.
+ *
  * @param size - The size used in the finished round.
  * @param entry - The finished solo round.
  */
@@ -103,6 +114,7 @@ export function saveScore(size: BoardSize, entry: Score): void {
 
 /**
  * Adds one row to the highscore table.
+ *
  * @param score - The player's saved result.
  * @param index - The position in the sorted list, starting at zero.
  */

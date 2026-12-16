@@ -36,7 +36,7 @@ function showGame(): void {
   startGame();
 }
 
-/** Returns to the start page after a win or a draw. */
+/** Returns to the start page after a round. */
 function showHome(): void {
   if (!HOME) return;
   WINNER.hidden = true;
