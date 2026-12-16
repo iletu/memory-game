@@ -1,4 +1,4 @@
-import { GAME, QUIT_DIALOG, START, WINNER } from "./elements";
+import { GAME, HOME_BUTTON, QUIT_DIALOG, START, WINNER } from "./elements";
 import { startGame, stopGame } from "./game";
 
 const HOME: HTMLElement | null = document.getElementById("home");
@@ -53,7 +53,7 @@ function confirmQuit(): void {
 
 /** Sets up the buttons that switch screens or open the exit dialog. */
 export function initNavigation(): void {
-  document.getElementById("back-home")!.addEventListener("click", showHome);
+  HOME_BUTTON.addEventListener("click", showHome);
   PLAY_BUTTON?.addEventListener("click", showSettings);
   START.addEventListener("click", showGame);
   document.querySelector(".game__exit")?.addEventListener("click", askToQuit);

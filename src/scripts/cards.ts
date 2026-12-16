@@ -23,7 +23,11 @@ const MOTIFS: Record<GameSettings["theme"], string[]> = {
   ],
 };
 
-/** Shuffles the cards in the same array. */
+/**
+ * Shuffles the cards in the same array.
+ *
+ * @param cards - The list of cards to mix in place.
+ */
 function shuffle(cards: string[]): void {
   for (let i = cards.length - 1; i > 0; i--) {
     const RANDOM_INDEX: number = Math.floor(Math.random() * (i + 1));
@@ -37,7 +41,11 @@ function shuffle(cards: string[]): void {
   }
 }
 
-/** Picks random images, adds two of each, and shuffles the cards. */
+/**
+ * Picks random images, adds two of each, and shuffles the cards.
+ *
+ * @param settings - The theme and board size used to build the deck.
+ */
 export function createDeck(settings: GameSettings): string[] {
   const PAIR_COUNT: number = CARD_COUNTS[settings.boardSize] / 2;
   const AVAILABLE: string[] = [...MOTIFS[settings.theme]];

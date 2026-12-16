@@ -1,5 +1,5 @@
 import { createDeck } from "./cards";
-import { GAME, GAME_OVER, QUIT_DIALOG, WINNER, WINNER_TITLE } from "./elements";
+import { GAME, GAME_OVER, HOME_BUTTON, QUIT_DIALOG, WINNER, WINNER_TITLE } from "./elements";
 import { getGameSettings, type GameSettings } from "./settings";
 
 const BOARD: HTMLElement = document.querySelector<HTMLElement>(".game__board")!;
@@ -30,13 +30,16 @@ function updateFinalScore(): void {
   GAME_OVER.dataset.theme = GAME.dataset.theme;
 }
 
-/** Sets up the screen for a win or a draw. */
+/**
+ * Sets up the screen for a win or a draw.
+ *
+ * @param color - The winning color, or null if both players have the same score.
+ */
 function updateWinnerScreen(color: string | null): void {
   WINNER.dataset.theme = GAME.dataset.theme;
   const DRAW: boolean = color === null;
   WINNER.classList.toggle("winner--draw", DRAW);
   WINNER.querySelector("p")!.textContent = DRAW ? "It’s a" : "The winner is";
-  const HOME_BUTTON: HTMLElement = document.getElementById("back-home")!;
   HOME_BUTTON.textContent = GAME.dataset.theme === "code-vibes" ? "Back to start" : "Home";
   if (color === null) {
     delete WINNER.dataset.player;
@@ -99,14 +102,24 @@ function showCurrentPlayer(): void {
   STATUS.replaceChildren("Current player: ", PLAYER_NAME);
 }
 
-/** Turns the card and updates its label for screen readers. */
+/**
+ * Turns the card and updates its label for screen readers.
+ *
+ * @param card - The card button to turn.
+ * @param open - Use true to show the picture or false to hide it.
+ */
 function turnCard(card: HTMLButtonElement, open: boolean): void {
   card.classList.toggle("card--open", open);
   const LABEL: string | undefined = open ? card.dataset.motif : "Face down";
   card.setAttribute("aria-label", `Card ${card.dataset.number}: ${LABEL}`);
 }
 
-/** Waits before running an action. If the dialog is open, waits for it to close. */
+/**
+ * Waits before running an action. If the dialog is open, waits for it to close.
+ *
+ * @param action - The function to run after the wait.
+ * @param delay - The time to wait in milliseconds.
+ */
 function afterTurn(action: () => void, delay: number): void {
   const TIMER: number = window.setTimeout(finish, delay);
   flipTimer = TIMER;
@@ -122,7 +135,11 @@ function afterTurn(action: () => void, delay: number): void {
   }
 }
 
-/** Saves the first card and compares it with the second card. */
+/**
+ * Saves the first card and compares it with the second card.
+ *
+ * @param card - The card the player selected.
+ */
 function selectCard(card: HTMLButtonElement): void {
   if (flipTimer !== undefined || card.classList.contains("card--open")) return;
   turnCard(card, true);
@@ -137,7 +154,12 @@ function selectCard(card: HTMLButtonElement): void {
   compareCards(FIRST_CHOICE, card);
 }
 
-/** Gives a point for a match or sets a timer to hide both cards. */
+/**
+ * Gives a point for a match or sets a timer to hide both cards.
+ *
+ * @param previous - The first card the player opened.
+ * @param card - The second card to check for a match.
+ */
 function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   if (previous.dataset.motif === card.dataset.motif) {
     points[player]++;
@@ -151,7 +173,12 @@ function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): voi
   afterTurn(() => hidePair(previous, card), MISMATCH_DELAY_MS);
 }
 
-/** Turns both cards face down and switches players. */
+/**
+ * Turns both cards face down and switches players.
+ *
+ * @param previous - The first card in the mismatched pair.
+ * @param card - The second card in the mismatched pair.
+ */
 function hidePair(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   turnCard(previous, false);
   turnCard(card, false);
@@ -159,7 +186,11 @@ function hidePair(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   showCurrentPlayer();
 }
 
-/** Creates a card image. The card button has the label. */
+/**
+ * Creates a card image. The card button has the label.
+ *
+ * @param path - The path to the image file.
+ */
 function createImage(path: string): HTMLImageElement {
   const IMAGE: HTMLImageElement = new Image();
   IMAGE.src = path;
@@ -167,7 +198,13 @@ function createImage(path: string): HTMLImageElement {
   return IMAGE;
 }
 
-/** Adds a face-down card to the board. */
+/**
+ * Adds a face-down card to the board.
+ *
+ * @param folder - The path to the theme folder, ending with a slash.
+ * @param motif - The picture name without the file extension.
+ * @param number - The card position on the board, starting at 1.
+ */
 function addCard(folder: string, motif: string, number: number): void {
   const NEW_CARD: HTMLButtonElement = document.createElement("button");
   NEW_CARD.type = "button";

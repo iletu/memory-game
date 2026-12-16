@@ -15,12 +15,20 @@ const THEME_NAMES: Record<GameSettings["theme"], string> = {
 
 export const CARD_COUNTS: Record<GameSettings["boardSize"], number> = { "4x4": 16, "4x6": 24, "6x6": 36 };
 
-/** Finds the selected option, if any. */
+/**
+ * Finds the selected option, if any.
+ *
+ * @param name - The name of the radio button group to search.
+ */
 function selectedOption(name: string): HTMLInputElement | null {
   return document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
 }
 
-/** Reads a required choice when the game starts. */
+/**
+ * Reads a required choice when the game starts.
+ *
+ * @param name - The name of the radio button group to read.
+ */
 function selectedValue(name: string): string {
   const INPUT: HTMLInputElement | null = selectedOption(name);
   if (!INPUT) throw new Error("Auswahl fehlt: " + name);
@@ -50,7 +58,11 @@ export function getGameSettings(): GameSettings {
   return { theme: THEME, player: getPlayer(), boardSize: getBoardSize() };
 }
 
-/** Checks if the value is one of the four themes. */
+/**
+ * Checks if the value is one of the four themes.
+ *
+ * @param value - The value to check against the available themes.
+ */
 function isTheme(value: string): value is GameSettings["theme"] {
   return Object.hasOwn(THEME_NAMES, value);
 }
@@ -62,7 +74,11 @@ const THEME_TEXT: Element = document.querySelector(".settings__theme")!;
 const PLAYER_TEXT: Element = document.querySelector(".settings__player")!;
 const SIZE_TEXT: Element = document.querySelector(".settings__size")!;
 
-/** Shows the theme image or the Memory cover. */
+/**
+ * Shows the theme image or the Memory cover.
+ *
+ * @param option - The theme to preview, or null to show the Memory cover.
+ */
 function previewTheme(option: HTMLInputElement | null): void {
   if (!option || !isTheme(option.value)) {
     PREVIEW.src = "./images/previews/memory.png";
@@ -75,7 +91,11 @@ function previewTheme(option: HTMLInputElement | null): void {
   PREVIEW.alt = `${THEME_NAMES[option.value]} theme preview`;
 }
 
-/** Only the hovered group changes until the mouse leaves. */
+/**
+ * Only the hovered group changes until the mouse leaves.
+ *
+ * @param hovered - The option under the mouse. Leave it out to show the saved choices.
+ */
 function highlightOptions(hovered?: HTMLInputElement): void {
   OPTIONS.forEach(input => {
     const ACTIVE: boolean = input.name === hovered?.name ? input === hovered : input.checked;
@@ -83,7 +103,11 @@ function highlightOptions(hovered?: HTMLInputElement): void {
   });
 }
 
-/** Shows the player name or a placeholder before selection. */
+/**
+ * Shows the player name or a placeholder before selection.
+ *
+ * @param option - The selected player option, or null if no player is selected.
+ */
 function getPlayerLabel(option: HTMLInputElement | null): string {
   if (option?.value === "blue") return "Blue Player";
   if (option?.value === "orange") return "Orange Player";
@@ -103,7 +127,11 @@ function updateSettings(): void {
   SIZE_TEXT.textContent = SIZE ? `Board-${CARD_COUNTS[getBoardSize()]} Cards` : "Board size";
 }
 
-/** Shows a preview when the mouse enters the label or the radio button. */
+/**
+ * Shows a preview when the mouse enters the label or the radio button.
+ *
+ * @param input - The radio button whose label should respond to the mouse.
+ */
 function enableHover(input: HTMLInputElement): void {
   const LABEL: HTMLLabelElement = input.closest("label")!;
   LABEL.addEventListener("pointerenter", event => {
