@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Memory Game</title>
-    <link rel="icon" type="image/png" href="/images/icons/controller.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
   </head>
   <body>
     <script type="module" src="/src/main.ts"></script>
@@ -45,7 +45,7 @@
               </legend>
 
               <label class="settings__option">
-                <input type="radio" name="theme" value="code-vibes" checked />
+                <input type="radio" name="theme" value="code-vibes" />
                 <span>Code vibes theme</span>
               </label>
 
@@ -112,17 +112,20 @@
           </div>
 
           <div class="settings__details">
-            <img class="settings__preview" src="/images/previews/themes/code-vibes.png" alt="Code vibes theme preview" />
+            <div class="settings__preview">
+              <img src="./images/previews/memory.png" alt="Memory" />
+              <p class="settings__hint">Choose a game theme</p>
+            </div>
 
             <div class="settings__actions">
               <output class="settings__summary">
-                <span class="settings__theme">Code vibes</span>
+                <span class="settings__theme">Game theme</span>
                 <span class="settings__divider" aria-hidden="true"></span>
                 <span class="settings__player">Blue Player</span>
                 <span class="settings__divider" aria-hidden="true"></span>
                 <span class="settings__size">Board-16 Cards</span>
               </output>
-              <button type="button" class="settings__start">
+              <button type="button" class="settings__start" disabled>
                 <img src="/images/icons/start.png" alt="" />
                 <span>Start</span>
               </button>

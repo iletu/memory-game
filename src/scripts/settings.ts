@@ -13,51 +13,107 @@ const THEME_NAMES: Record<GameSettings["theme"], string> = {
 
 export const CARD_COUNTS: Record<GameSettings["boardSize"], number> = { "4x4": 16, "4x6": 24, "6x6": 36 };
 
-/** Reads the selected value from a group of radio buttons. */
+/** Finds the selected option, if any. */
+function selectedOption(name: string): HTMLInputElement | null {
+  return document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+}
+
+/** Reads a required choice when the game starts. */
 function selectedValue(name: string): string {
-  const INPUT: HTMLInputElement | null = document.querySelector(`input[name="${name}"]:checked`);
+  const INPUT: HTMLInputElement | null = selectedOption(name);
   if (!INPUT) throw new Error("Auswahl fehlt: " + name);
   return INPUT.value;
 }
 
-/** Checks the selected options and returns the game settings. */
-export function getGameSettings(): GameSettings {
-  const THEME: string = selectedValue("theme");
+/** Reads the starting player. */
+function getPlayer(): GameSettings["player"] {
   const PLAYER: string = selectedValue("player");
-  const BOARD_SIZE: string = selectedValue("board-size");
-  if (THEME !== "gaming" && THEME !== "da-projects" && THEME !== "food" && THEME !== "code-vibes") {
-    throw new Error("Unbekanntes Spielthema");
-  }
   if (PLAYER !== "blue" && PLAYER !== "orange") throw new Error("Unbekannte Spielerfarbe");
+  return PLAYER;
+}
+
+/** Reads the board size. */
+function getBoardSize(): GameSettings["boardSize"] {
+  const BOARD_SIZE: string = selectedValue("board-size");
   if (BOARD_SIZE !== "4x4" && BOARD_SIZE !== "4x6" && BOARD_SIZE !== "6x6") {
     throw new Error("Unbekannte Spielfeldgröße");
   }
-  return { theme: THEME, player: PLAYER, boardSize: BOARD_SIZE };
+  return BOARD_SIZE;
 }
 
-const PREVIEW: HTMLImageElement = document.querySelector<HTMLImageElement>(".settings__preview")!;
+/** Checks all three choices before starting a game. */
+export function getGameSettings(): GameSettings {
+  const THEME: string = selectedValue("theme");
+  if (!isTheme(THEME)) throw new Error("Unbekanntes Spielthema");
+  return { theme: THEME, player: getPlayer(), boardSize: getBoardSize() };
+}
+
+/** Checks if the value is one of the four themes. */
+function isTheme(value: string): value is GameSettings["theme"] {
+  return Object.hasOwn(THEME_NAMES, value);
+}
+
+const OPTIONS: NodeListOf<HTMLInputElement> = document.querySelectorAll('.settings__option input');
+const START: HTMLButtonElement = document.querySelector<HTMLButtonElement>(".settings__start")!;
+const PREVIEW: HTMLImageElement = document.querySelector<HTMLImageElement>(".settings__preview img")!;
+const HINT: HTMLElement = document.querySelector<HTMLElement>(".settings__hint")!;
 const THEME_TEXT: Element = document.querySelector(".settings__theme")!;
 const PLAYER_TEXT: Element = document.querySelector(".settings__player")!;
 const SIZE_TEXT: Element = document.querySelector(".settings__size")!;
 
-/** Updates the preview and the list of selected options. */
-function updateSettings(): void {
-  const SELECTION: GameSettings = getGameSettings();
-  const THEME_NAME: string = THEME_NAMES[SELECTION.theme];
-  const CARD_COUNT: number = CARD_COUNTS[SELECTION.boardSize];
-
-  PREVIEW.src = `./images/previews/themes/${SELECTION.theme}.png`;
-  PREVIEW.alt = `${THEME_NAME} theme preview`;
-  THEME_TEXT.textContent = THEME_NAME;
-  PLAYER_TEXT.textContent = SELECTION.player === "blue" ? "Blue Player" : "Orange Player";
-  SIZE_TEXT.textContent = `Board-${CARD_COUNT} Cards`;
+/** Shows the theme image or the Memory cover. */
+function previewTheme(option: HTMLInputElement | null): void {
+  if (!option || !isTheme(option.value)) {
+    PREVIEW.src = "./images/previews/memory.png";
+    PREVIEW.alt = "Memory";
+    HINT.hidden = false;
+    return;
+  }
+  HINT.hidden = true;
+  PREVIEW.src = `./images/previews/themes/${option.value}.png`;
+  PREVIEW.alt = `${THEME_NAMES[option.value]} theme preview`;
 }
 
-/** Shows the default settings and listens for changes. */
+/** Only the hovered group changes until the mouse leaves. */
+function highlightOptions(hovered?: HTMLInputElement): void {
+  OPTIONS.forEach(input => {
+    const ACTIVE: boolean = input.name === hovered?.name ? input === hovered : input.checked;
+    input.classList.toggle("is-highlighted", ACTIVE);
+  });
+}
+
+/** Shows the saved choices and updates the start button. */
+function updateSettings(): void {
+  const CHOICE: HTMLInputElement | null = selectedOption("theme");
+  const PLAYER: HTMLInputElement | null = selectedOption("player");
+  const SIZE: HTMLInputElement | null = selectedOption("board-size");
+  highlightOptions();
+  previewTheme(CHOICE);
+  START.disabled = !CHOICE || !PLAYER || !SIZE;
+  THEME_TEXT.textContent = CHOICE && isTheme(CHOICE.value) ? THEME_NAMES[CHOICE.value] : "Game theme";
+  PLAYER_TEXT.textContent = PLAYER ? (PLAYER.value === "blue" ? "Blue Player" : "Orange Player") : "Player";
+  SIZE_TEXT.textContent = SIZE ? `Board-${CARD_COUNTS[getBoardSize()]} Cards` : "Board size";
+}
+
+/** Shows a preview when the mouse enters the label or the radio button. */
+function enableHover(input: HTMLInputElement): void {
+  const LABEL: HTMLLabelElement = input.closest("label")!;
+  LABEL.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "mouse") return;
+    highlightOptions(input);
+    if (input.name === "theme") previewTheme(input);
+  });
+}
+
+/** Shows the current choices and listens for changes. */
 export function initSettings(): void {
   const FORM: Element | null = document.querySelector(".settings__form");
   if (!FORM) return;
 
+  OPTIONS.forEach(enableHover);
+  FORM.querySelectorAll(".settings__group").forEach(group => {
+    group.addEventListener("pointerleave", updateSettings);
+  });
   updateSettings();
   FORM.addEventListener("change", updateSettings);
 }

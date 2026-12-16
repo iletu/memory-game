@@ -19,7 +19,13 @@
   flex-shrink: 0;
 
   &:disabled {
+    background-color: #e2e2e2;
+    color: #707070;
     cursor: not-allowed;
+
+    img {
+      content: url("/images/icons/start-disabled.png");
+    }
   }
 }
 
