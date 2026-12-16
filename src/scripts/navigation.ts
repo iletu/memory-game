@@ -1,10 +1,7 @@
+import { GAME, GAME_OVER, QUIT_DIALOG, SHOW_WINNER, START, WINNER, WINNER_TITLE } from "./elements";
 import { startGame, stopGame } from "./game";
 
-const WINNER: HTMLElement = document.getElementById("winner")!;
 const HOME: HTMLElement | null = document.getElementById("home");
-const GAME: HTMLElement | null = document.getElementById("game");
-const GAME_OVER: HTMLElement = document.getElementById("game-over")!;
-const QUIT_DIALOG: HTMLDialogElement = document.querySelector<HTMLDialogElement>(".quit")!;
 const BACK_BUTTON: HTMLButtonElement = QUIT_DIALOG.querySelector<HTMLButtonElement>(".quit__back")!;
 const CONFIRM_BUTTON: HTMLButtonElement = QUIT_DIALOG.querySelector<HTMLButtonElement>(".quit__confirm")!;
 
@@ -25,7 +22,7 @@ function showSettings(): void {
 
 /** Asks the player to confirm before leaving the game. */
 function askToQuit(): void {
-  const THEME: string | undefined = GAME?.dataset.theme;
+  const THEME: string | undefined = GAME.dataset.theme;
   BACK_BUTTON.textContent = THEME === "gaming" || THEME === "food" ? "No, back to game" : "Back to game";
   CONFIRM_BUTTON.textContent = THEME === "gaming" ? "Yes, quit game" : "Exit game";
   QUIT_DIALOG.showModal();
@@ -33,7 +30,7 @@ function askToQuit(): void {
 
 /** Opens the board and starts a new round. */
 function showGame(): void {
-  if (!SETTINGS || !GAME) return;
+  if (!SETTINGS) return;
   SETTINGS.hidden = true;
   GAME_OVER.hidden = true;
   GAME.hidden = false;
@@ -44,19 +41,18 @@ function showGame(): void {
 function showWinner(): void {
   GAME_OVER.hidden = true;
   WINNER.hidden = false;
-  WINNER.querySelector("h2")?.focus();
+  WINNER_TITLE.focus();
 }
 
 /** Goes back to the final scores. */
 function showScore(): void {
   WINNER.hidden = true;
   GAME_OVER.hidden = false;
-  document.getElementById("show-winner")?.focus();
+  SHOW_WINNER.focus();
 }
 
 /** Ends the round and opens the settings. */
 function confirmQuit(): void {
-  if (!GAME) return;
   QUIT_DIALOG.close();
   stopGame();
   GAME.hidden = true;
@@ -65,10 +61,10 @@ function confirmQuit(): void {
 
 /** Sets up the buttons that switch screens or open the exit dialog. */
 export function initNavigation(): void {
-  document.getElementById("show-winner")!.addEventListener("click", showWinner);
+  SHOW_WINNER.addEventListener("click", showWinner);
   document.getElementById("show-score")!.addEventListener("click", showScore);
   PLAY_BUTTON?.addEventListener("click", showSettings);
-  document.querySelector(".settings__start")?.addEventListener("click", showGame);
+  START.addEventListener("click", showGame);
   document.getElementById("replay")?.addEventListener("click", showGame);
   document.getElementById("change-settings")?.addEventListener("click", showSettings);
 

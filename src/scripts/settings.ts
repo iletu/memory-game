@@ -1,3 +1,5 @@
+import { START } from "./elements";
+
 export interface GameSettings {
   theme: "code-vibes" | "gaming" | "da-projects" | "food";
   player: "blue" | "orange";
@@ -54,7 +56,6 @@ function isTheme(value: string): value is GameSettings["theme"] {
 }
 
 const OPTIONS: NodeListOf<HTMLInputElement> = document.querySelectorAll('.settings__option input');
-const START: HTMLButtonElement = document.querySelector<HTMLButtonElement>(".settings__start")!;
 const PREVIEW: HTMLImageElement = document.querySelector<HTMLImageElement>(".settings__preview img")!;
 const HINT: HTMLElement = document.querySelector<HTMLElement>(".settings__hint")!;
 const THEME_TEXT: Element = document.querySelector(".settings__theme")!;
@@ -82,6 +83,13 @@ function highlightOptions(hovered?: HTMLInputElement): void {
   });
 }
 
+/** Shows the player name or a placeholder before selection. */
+function getPlayerLabel(option: HTMLInputElement | null): string {
+  if (option?.value === "blue") return "Blue Player";
+  if (option?.value === "orange") return "Orange Player";
+  return "Player";
+}
+
 /** Shows the saved choices and updates the start button. */
 function updateSettings(): void {
   const CHOICE: HTMLInputElement | null = selectedOption("theme");
@@ -91,7 +99,7 @@ function updateSettings(): void {
   previewTheme(CHOICE);
   START.disabled = !CHOICE || !PLAYER || !SIZE;
   THEME_TEXT.textContent = CHOICE && isTheme(CHOICE.value) ? THEME_NAMES[CHOICE.value] : "Game theme";
-  PLAYER_TEXT.textContent = PLAYER ? (PLAYER.value === "blue" ? "Blue Player" : "Orange Player") : "Player";
+  PLAYER_TEXT.textContent = getPlayerLabel(PLAYER);
   SIZE_TEXT.textContent = SIZE ? `Board-${CARD_COUNTS[getBoardSize()]} Cards` : "Board size";
 }
 

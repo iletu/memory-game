@@ -1,17 +1,14 @@
 import { createDeck } from "./cards";
+import { GAME, GAME_OVER, QUIT_DIALOG, SHOW_WINNER, WINNER, WINNER_TITLE } from "./elements";
 import { getGameSettings, type GameSettings } from "./settings";
 
-const GAME: HTMLElement = document.querySelector<HTMLElement>("#game")!;
 const BOARD: HTMLElement = document.querySelector<HTMLElement>(".game__board")!;
 const STATUS: HTMLElement = document.querySelector<HTMLElement>(".game__status")!;
 const BLUE_SCORE: HTMLElement = document.getElementById("blue-score")!;
 const ORANGE_SCORE: HTMLElement = document.getElementById("orange-score")!;
-const GAME_OVER: HTMLElement = document.getElementById("game-over")!;
-const WINNER: HTMLElement = document.getElementById("winner")!;
 
 const RESULT_DELAY_MS: number = 750;
 const MISMATCH_DELAY_MS: number = 1000;
-const QUIT_DIALOG: HTMLDialogElement = document.querySelector<HTMLDialogElement>(".quit")!;
 
 let player: GameSettings["player"] = "blue";
 let points: Record<GameSettings["player"], number> = { blue: 0, orange: 0 };
@@ -39,13 +36,13 @@ function updateWinnerScreen(color: string | null): void {
   const DRAW: boolean = color === null;
   WINNER.classList.toggle("winner--draw", DRAW);
   WINNER.querySelector("p")!.textContent = DRAW ? "It’s a" : "The winner is";
-  document.getElementById("show-winner")!.textContent = DRAW ? "Show draw" : "Show winner";
+  SHOW_WINNER.textContent = DRAW ? "Show draw" : "Show winner";
   if (color === null) {
     delete WINNER.dataset.player;
-    WINNER.querySelector("h2")!.textContent = "DRAW";
+    WINNER_TITLE.textContent = "DRAW";
   } else {
     WINNER.dataset.player = color;
-    WINNER.querySelector("h2")!.textContent = color + " Player";
+    WINNER_TITLE.textContent = color + " Player";
   }
 }
 
@@ -63,18 +60,22 @@ function showResult(): void {
   SCREEN.querySelector("h2")?.focus();
 }
 
-/** Updates the scores and checks if all pairs are found. */
-function updateHeader(): void {
+/** Shows the current scores. */
+function updateScores(): void {
   BLUE_SCORE.textContent = String(points.blue);
   ORANGE_SCORE.textContent = String(points.orange);
-  if (points.blue + points.orange === BOARD.childElementCount / 2) {
-    // Keep the last pair visible for a moment.
-    STATUS.textContent = "Game over";
-    afterTurn(showResult, RESULT_DELAY_MS);
-    return;
-  }
+}
 
-  showCurrentPlayer();
+/** Each point counts as one pair. */
+function allPairsFound(): boolean {
+  const PAIRS: number = BOARD.childElementCount / 2;
+  return points.blue + points.orange === PAIRS;
+}
+
+/** Keeps the last pair visible before showing the result. */
+function finishRound(): void {
+  STATUS.textContent = "Game over";
+  afterTurn(showResult, RESULT_DELAY_MS);
 }
 
 /** Shows whose turn it is. */
@@ -130,7 +131,8 @@ function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): voi
     points[player]++;
     previous.disabled = true;
     card.disabled = true;
-    updateHeader();
+    updateScores();
+    if (allPairsFound()) finishRound();
     return;
   }
 
@@ -142,7 +144,7 @@ function hidePair(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   turnCard(previous, false);
   turnCard(card, false);
   player = player === "blue" ? "orange" : "blue";
-  updateHeader();
+  showCurrentPlayer();
 }
 
 /** Creates a card image. The card button has the label. */
@@ -180,7 +182,8 @@ export function startGame(): void {
   BOARD.dataset.size = SETTINGS.boardSize;
   BOARD.replaceChildren();
   DECK.forEach((motif, index) => addCard(FOLDER, motif, index + 1));
-  updateHeader();
+  updateScores();
+  showCurrentPlayer();
   BOARD.querySelector("button")?.focus();
 }
 

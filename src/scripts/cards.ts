@@ -27,8 +27,12 @@ const MOTIFS: Record<GameSettings["theme"], string[]> = {
 function shuffle(cards: string[]): void {
   for (let i = cards.length - 1; i > 0; i--) {
     const RANDOM_INDEX: number = Math.floor(Math.random() * (i + 1));
-    const SAVED_CARD: string = cards[i];
-    cards[i] = cards[RANDOM_INDEX];
+    const SAVED_CARD: string | undefined = cards[i];
+    const RANDOM_CARD: string | undefined = cards[RANDOM_INDEX];
+    if (SAVED_CARD === undefined || RANDOM_CARD === undefined) {
+      throw new Error("Missing card while shuffling.");
+    }
+    cards[i] = RANDOM_CARD;
     cards[RANDOM_INDEX] = SAVED_CARD;
   }
 }
