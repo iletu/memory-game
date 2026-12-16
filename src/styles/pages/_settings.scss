@@ -11,6 +11,11 @@ html:has(.settings:not([hidden])) {
   color: a.$color-dark;
   background-color: a.$color-light;
 
+  @media (min-width: 64rem) {
+    min-height: 100dvh;
+    align-content: center;
+  }
+
   &__title {
     width: fit-content;
     position: relative;
