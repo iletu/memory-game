@@ -46,7 +46,7 @@ function updateSettings(): void {
   const THEME_NAME: string = THEME_NAMES[SELECTION.theme];
   const CARD_COUNT: number = CARD_COUNTS[SELECTION.boardSize];
 
-  PREVIEW.src = `/images/previews/themes/${SELECTION.theme}.png`;
+  PREVIEW.src = `./images/previews/themes/${SELECTION.theme}.png`;
   PREVIEW.alt = `${THEME_NAME} theme preview`;
   THEME_TEXT.textContent = THEME_NAME;
   PLAYER_TEXT.textContent = SELECTION.player === "blue" ? "Blue Player" : "Orange Player";

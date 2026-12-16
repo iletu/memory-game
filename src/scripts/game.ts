@@ -173,7 +173,7 @@ function addCard(folder: string, motif: string, number: number): void {
 export function startGame(): void {
   const SETTINGS: GameSettings = getGameSettings();
   const DECK: string[] = createDeck(SETTINGS);
-  const FOLDER: string = `/images/cards/${SETTINGS.theme}/`;
+  const FOLDER: string = `./images/cards/${SETTINGS.theme}/`;
   player = SETTINGS.player;
   points = { blue: 0, orange: 0 };
   GAME.dataset.theme = SETTINGS.theme;

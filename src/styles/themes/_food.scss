@@ -62,7 +62,7 @@
     height: 1em;
     margin: 0;
     background: currentColor;
-    mask: url("/images/icons/pawn.svg") center / contain no-repeat;
+    mask: url("/src/icons/pawn.svg?inline") center / contain no-repeat;
   }
 
   .game__status {
@@ -108,7 +108,7 @@
       width: 1rem;
       height: 1rem;
       background: currentColor;
-      mask: url("/images/icons/exit.png") center / contain no-repeat;
+      mask: url("/src/icons/exit.png?inline") center / contain no-repeat;
     }
 
     &:hover {
