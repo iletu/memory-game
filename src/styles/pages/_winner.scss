@@ -3,16 +3,29 @@
 
 .winner {
   @include a.flex($direction: column, $gap: 0.75rem);
+  position: relative;
+  --slide-from: 100%;
+  --slide-duration: 300ms;
+  --button-bg: #345853;
   min-height: 100dvh;
   padding: 2rem 1rem;
   background: a.$color-dark;
   color: white;
   text-align: center;
-  font: 1.25rem a.$font-secondary;
+  font: clamp(1.25rem, 3vw, 2.25rem) a.$font-secondary;
   --player: #23b6ff;
   --button: #8de6d7;
 
   &[data-player="Orange"] { --player: #ff922f; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: show-result var(--slide-duration) ease-out;
+  }
+
+  &[data-theme="code-vibes"] {
+    --slide-from: -100%;
+    --slide-duration: 500ms;
+  }
 
   h2 {
     font-size: clamp(2rem, 5vw, 4.5rem);
@@ -35,9 +48,9 @@
 
   button {
     font: 700 1rem a.$font-primary;
-    color: var(--button);
-    background: transparent;
-    border: 2px solid currentColor;
+    background: var(--button-bg);
+    border: 2px solid var(--button);
+    color: white;
     padding: 0.75rem 1.25rem;
     cursor: pointer;
 
@@ -51,7 +64,6 @@
   &[data-theme="code-vibes"]:not(.winner--draw) {
     --strip: min(94%, 84rem);
     --height: min(25vh, 15rem);
-    position: relative;
     padding-top: var(--height);
 
     h2 { text-transform: uppercase; }
@@ -75,6 +87,8 @@
     background: #294f60;
     font-family: Consolas, monospace;
     --button: #ff94bd;
+    --button-bg: #294f60;
+    button { border-radius: 0.5rem; }
 
     &:not(.winner--draw) .winner__icon::before {
       mask: none;
@@ -89,6 +103,8 @@
     background: #207792;
     font-family: a.$font-primary;
     --button: #d3f4ff;
+    --button-bg: #bde6f4;
+    button { color: #175470; border-radius: 0.625rem; }
     h2 { color: white; }
     .winner__icon {
       filter: drop-shadow(2px 0 white) drop-shadow(-2px 0 white)
@@ -99,14 +115,16 @@
   &[data-theme="food"] {
     background: #f7f7f7;
     color: #a64c14;
-    --button: #a64c14;
+    --button: #ed761c;
+    --button-bg: #ed761c;
+    button { border-radius: 0.625rem; text-transform: uppercase; }
     .winner__icon {
       background: #ffead5;
       border-radius: 0.75rem;
       box-shadow: 0 4px 10px #64391520;
     }
     h2 { color: inherit; font-weight: 400; }
-    button:hover { color: white; }
+    button:hover { background: #a64c14; color: white; }
   }
 
   &--draw {
@@ -134,4 +152,9 @@
       }
     }
   }
+}
+
+@keyframes show-result {
+  from { transform: translateY(var(--slide-from)); }
+  to { transform: translateY(0); }
 }

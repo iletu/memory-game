@@ -155,24 +155,19 @@
       </section>
 
       <section id="game-over" class="game-over" hidden>
-        <h2 tabindex="-1" aria-describedby="result">Game over</h2>
+        <h2 tabindex="-1" aria-describedby="final-scores">Game over</h2>
         <p>Final score</p>
-        <div class="game-over__scores">
-          <span>Blue <strong id="final-blue"></strong></span>
-          <span>Orange <strong id="final-orange"></strong></span>
-        </div>
-        <p id="result"></p>
-        <div class="game-over__actions">
-          <button type="button" id="show-winner">Show winner</button>
-          <button type="button" id="replay">Play again</button>
-          <button type="button" id="change-settings">Settings</button>
+        <div class="game-over__scores" id="final-scores">
+          <span><span class="game-over__name">Blue</span> <strong id="final-blue"></strong></span>
+          <span><span class="game-over__name">Orange</span> <strong id="final-orange"></strong></span>
         </div>
       </section>
+
       <section id="winner" class="winner" hidden>
         <p>The winner is</p>
-        <h2 tabindex="-1">Round result</h2>
+        <h2 tabindex="-1" aria-describedby="final-scores">Round result</h2>
         <div class="winner__icon" aria-hidden="true"></div>
-        <button type="button" id="show-score">Back to score</button>
+        <button type="button" id="back-home">Home</button>
       </section>
     </main>
   </body>

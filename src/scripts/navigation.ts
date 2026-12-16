@@ -1,4 +1,4 @@
-import { GAME, GAME_OVER, QUIT_DIALOG, SHOW_WINNER, START, WINNER, WINNER_TITLE } from "./elements";
+import { GAME, QUIT_DIALOG, START, WINNER } from "./elements";
 import { startGame, stopGame } from "./game";
 
 const HOME: HTMLElement | null = document.getElementById("home");
@@ -15,7 +15,6 @@ function showSettings(): void {
   if (!HOME || !SETTINGS) return;
 
   HOME.hidden = true;
-  GAME_OVER.hidden = true;
   SETTINGS.hidden = false;
   SETTINGS.querySelector<HTMLElement>(".settings__title")?.focus();
 }
@@ -32,23 +31,16 @@ function askToQuit(): void {
 function showGame(): void {
   if (!SETTINGS) return;
   SETTINGS.hidden = true;
-  GAME_OVER.hidden = true;
   GAME.hidden = false;
   startGame();
 }
 
-/** Shows the winner or the draw screen. */
-function showWinner(): void {
-  GAME_OVER.hidden = true;
-  WINNER.hidden = false;
-  WINNER_TITLE.focus();
-}
-
-/** Goes back to the final scores. */
-function showScore(): void {
+/** Returns to the start page after a win or a draw. */
+function showHome(): void {
+  if (!HOME) return;
   WINNER.hidden = true;
-  GAME_OVER.hidden = false;
-  SHOW_WINNER.focus();
+  HOME.hidden = false;
+  PLAY_BUTTON?.focus();
 }
 
 /** Ends the round and opens the settings. */
@@ -61,13 +53,9 @@ function confirmQuit(): void {
 
 /** Sets up the buttons that switch screens or open the exit dialog. */
 export function initNavigation(): void {
-  SHOW_WINNER.addEventListener("click", showWinner);
-  document.getElementById("show-score")!.addEventListener("click", showScore);
+  document.getElementById("back-home")!.addEventListener("click", showHome);
   PLAY_BUTTON?.addEventListener("click", showSettings);
   START.addEventListener("click", showGame);
-  document.getElementById("replay")?.addEventListener("click", showGame);
-  document.getElementById("change-settings")?.addEventListener("click", showSettings);
-
   document.querySelector(".game__exit")?.addEventListener("click", askToQuit);
   BACK_BUTTON.addEventListener("click", () => QUIT_DIALOG.close());
 

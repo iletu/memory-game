@@ -1,5 +1,5 @@
 import { createDeck } from "./cards";
-import { GAME, GAME_OVER, QUIT_DIALOG, SHOW_WINNER, WINNER, WINNER_TITLE } from "./elements";
+import { GAME, GAME_OVER, QUIT_DIALOG, WINNER, WINNER_TITLE } from "./elements";
 import { getGameSettings, type GameSettings } from "./settings";
 
 const BOARD: HTMLElement = document.querySelector<HTMLElement>(".game__board")!;
@@ -7,7 +7,8 @@ const STATUS: HTMLElement = document.querySelector<HTMLElement>(".game__status")
 const BLUE_SCORE: HTMLElement = document.getElementById("blue-score")!;
 const ORANGE_SCORE: HTMLElement = document.getElementById("orange-score")!;
 
-const RESULT_DELAY_MS: number = 750;
+const LAST_PAIR_DELAY_MS: number = 750;
+const SCORE_DURATION_MS: number = 1200;
 const MISMATCH_DELAY_MS: number = 1000;
 
 let player: GameSettings["player"] = "blue";
@@ -22,9 +23,8 @@ function getWinner(): "Blue" | "Orange" | null {
   return null;
 }
 
-/** Shows both scores and the result. */
-function updateFinalScore(color: string | null): void {
-  document.getElementById("result")!.textContent = color ? color + " wins!" : "Draw!";
+/** Shows both scores before revealing the winner. */
+function updateFinalScore(): void {
   document.getElementById("final-blue")!.textContent = String(points.blue);
   document.getElementById("final-orange")!.textContent = String(points.orange);
   GAME_OVER.dataset.theme = GAME.dataset.theme;
@@ -36,7 +36,8 @@ function updateWinnerScreen(color: string | null): void {
   const DRAW: boolean = color === null;
   WINNER.classList.toggle("winner--draw", DRAW);
   WINNER.querySelector("p")!.textContent = DRAW ? "It’s a" : "The winner is";
-  SHOW_WINNER.textContent = DRAW ? "Show draw" : "Show winner";
+  const HOME_BUTTON: HTMLElement = document.getElementById("back-home")!;
+  HOME_BUTTON.textContent = GAME.dataset.theme === "code-vibes" ? "Back to start" : "Home";
   if (color === null) {
     delete WINNER.dataset.player;
     WINNER_TITLE.textContent = "DRAW";
@@ -46,18 +47,29 @@ function updateWinnerScreen(color: string | null): void {
   }
 }
 
-/** Shows the draw screen for a tie or the final scores for a win. */
-function showResult(): void {
-  const WINNING_COLOR: string | null = getWinner();
-  const DRAW: boolean = WINNING_COLOR === null;
-  updateFinalScore(WINNING_COLOR);
-  updateWinnerScreen(WINNING_COLOR);
+/** Shows the final scores for a short time after every round. */
+function showFinalScore(): void {
+  updateFinalScore();
   stopGame();
   GAME.hidden = true;
-  GAME_OVER.hidden = DRAW;
-  WINNER.hidden = !DRAW;
-  const SCREEN: HTMLElement = DRAW ? WINNER : GAME_OVER;
-  SCREEN.querySelector("h2")?.focus();
+  GAME_OVER.hidden = false;
+  GAME_OVER.querySelector("h2")?.focus();
+  window.setTimeout(showResult, SCORE_DURATION_MS);
+}
+
+/** Slides the result over the scores unless the player prefers less motion. */
+function showResult(): void {
+  updateWinnerScreen(getWinner());
+  WINNER.hidden = false;
+  WINNER_TITLE.focus({ preventScroll: true });
+  const SLIDE: Animation | undefined = WINNER.getAnimations()[0];
+  if (SLIDE) SLIDE.finished.then(hideScore, hideScore);
+  else hideScore();
+}
+
+/** Hides the score screen once the result covers it. */
+function hideScore(): void {
+  GAME_OVER.hidden = true;
 }
 
 /** Shows the current scores. */
@@ -75,7 +87,7 @@ function allPairsFound(): boolean {
 /** Keeps the last pair visible before showing the result. */
 function finishRound(): void {
   STATUS.textContent = "Game over";
-  afterTurn(showResult, RESULT_DELAY_MS);
+  afterTurn(showFinalScore, LAST_PAIR_DELAY_MS);
 }
 
 /** Shows whose turn it is. */

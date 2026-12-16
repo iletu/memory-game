@@ -1,27 +1,69 @@
+@use "sass:math";
 @use "../abstracts" as a;
 
 .settings__start {
-  @include a.flex($gap: a.px-to-rem(10));
-  padding: a.px-to-rem(12) a.px-to-rem(18);
+  @include a.flex($gap: a.px-to-rem(8));
+  position: relative;
+  isolation: isolate;
+  width: a.px-to-rem(126);
+  height: a.px-to-rem(53);
+  padding: 0;
   font-family: a.$font-secondary;
-  border: 2px solid transparent;
-  background-color: a.$color-button-primary;
+  border: none;
+  background: transparent;
   color: a.$color-button-text;
   font-size: a.px-to-rem(20);
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
+
+  // Nur der Hintergrund wächst, damit die Zusammenfassung an ihrem Platz bleibt.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: a.$color-button-primary;
+  }
+
+  img {
+    width: a.px-to-rem(24);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before, img, span {
+      transition: transform 200ms ease-out;
+    }
+
+    @media (hover: hover) {
+      &:enabled:hover {
+        &::before {
+          transform: scale(math.div(139.66, 126), math.div(60.66, 53));
+        }
+
+        img {
+          transform: translateX(-3px) rotate(-5.33deg) scale(1.25);
+        }
+
+        span {
+          transform: translateX(4px) scale(1.1);
+        }
+      }
+    }
+  }
 
   &:focus-visible {
     outline: 2px solid a.$color-dark;
     outline-offset: 4px;
   }
 
-  flex-shrink: 0;
-
   &:disabled {
-    background-color: #e2e2e2;
     color: #707070;
     cursor: not-allowed;
+
+    &::before {
+      background-color: #e2e2e2;
+    }
 
     img {
       content: url("/images/icons/start-disabled.png");
