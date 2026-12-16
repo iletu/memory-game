@@ -31,7 +31,10 @@
 
       <!-- Settings -->
       <section id="settings" class="settings" hidden>
-        <h2 class="settings__title" tabindex="-1">Settings</h2>
+        <div class="settings__heading">
+          <h2 class="settings__title" tabindex="-1">Settings</h2>
+          <button type="button" class="scores-link">Highscores</button>
+        </div>
 
         <form class="settings__form">
           <div class="settings__options">
@@ -65,26 +68,6 @@
               </label>
             </fieldset>
 
-            <!-- Choose player -->
-            <fieldset class="settings__group">
-              <legend class="settings__legend">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <g stroke="#00d9b8"><circle cx="12" cy="5" r="4"/><path d="M6 10h12M9 10q0 5-5 8v4h16v-4q-5-3-5-8"/></g>
-                </svg>
-                Choose player
-              </legend>
-
-              <label class="settings__option">
-                <input type="radio" name="player" value="blue" checked />
-                <span>Blue</span>
-              </label>
-
-              <label class="settings__option">
-                <input type="radio" name="player" value="orange" />
-                <span>Orange</span>
-              </label>
-            </fieldset>
-
             <!-- Board size -->
             <fieldset class="settings__group">
               <legend class="settings__legend">
@@ -109,6 +92,44 @@
                 <span>36 cards</span>
               </label>
             </fieldset>
+
+            <!-- Choose play mode -->
+            <div class="settings__players">
+              <fieldset class="settings__group">
+                <legend class="settings__legend">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <g stroke="#00d9b8"><circle cx="12" cy="5" r="4"/><path d="M6 10h12M9 10q0 5-5 8v4h16v-4q-5-3-5-8"/></g>
+                  </svg>
+                  Choose play mode
+                </legend>
+
+                <label class="settings__option">
+                  <input type="radio" name="mode" value="solo" />
+                  <span>Single player</span>
+                </label>
+                <div id="solo-name" hidden>
+                  <input id="name-solo" maxlength="16" placeholder=" " autocomplete="off" />
+                  <label for="name-solo">Enter your name for the Highscores</label>
+                </div>
+                <label class="settings__option">
+                  <input type="radio" name="mode" value="duo" />
+                  <span>Two players</span>
+                </label>
+              </fieldset>
+
+              <fieldset class="settings__group" id="starting-player" hidden>
+                <legend class="settings__legend">Who starts?</legend>
+                <label class="settings__option">
+                  <input type="radio" name="player" value="blue" checked />
+                  <span>Blue</span>
+                </label>
+
+                <label class="settings__option">
+                  <input type="radio" name="player" value="orange" />
+                  <span>Orange</span>
+                </label>
+              </fieldset>
+            </div>
           </div>
 
           <div class="settings__details">
@@ -121,7 +142,7 @@
               <output class="settings__summary">
                 <span class="settings__theme">Game theme</span>
                 <span class="settings__divider" aria-hidden="true"></span>
-                <span class="settings__player">Blue Player</span>
+                <span class="settings__player">Game mode</span>
                 <span class="settings__divider" aria-hidden="true"></span>
                 <span class="settings__size">Board-16 Cards</span>
               </output>
@@ -136,13 +157,18 @@
 
       <section id="game" class="game" hidden>
         <h2 class="visually-hidden">Memory board</h2>
-        <header class="game__header">
-          <div class="game__scores">
-            <span class="game__blue"><span class="game__name">Blue</span> <strong id="blue-score">0</strong></span>
-            <span class="game__orange"><span class="game__name">Orange</span> <strong id="orange-score">0</strong></span>
+        <header class="round-header">
+          <div class="game__header">
+            <div class="game__scores">
+              <span class="game__blue"><span class="game__name">Blue</span> <strong id="blue-score">0</strong></span>
+              <span class="game__orange"><span class="game__name">Orange</span> <strong id="orange-score">0</strong></span>
+            </div>
+            <p class="game__status" role="status"></p>
+            <button type="button" class="game__exit">Exit game</button>
           </div>
-          <p class="game__status" role="status"></p>
-          <button type="button" class="game__exit">Exit game</button>
+          <div class="round-stats" id="live-stats">
+            <span></span><time role="timer" datetime="PT0S">00:00</time><span></span>
+          </div>
         </header>
         <div class="game__area">
           <div class="game__board" role="group" aria-label="Memory cards"></div>
@@ -169,8 +195,33 @@
         <p>The winner is</p>
         <h2 tabindex="-1" aria-describedby="final-scores">Round result</h2>
         <div class="winner__icon" aria-hidden="true"></div>
-        <button type="button" id="back-home">Home</button>
+        <div class="round-stats" id="result-stats"></div>
+        <p id="storage-warning" hidden>Scores are only available until you reload this page.</p>
+        <div class="winner__actions">
+          <button type="button" id="back-home">Home</button>
+          <button type="button" class="scores-link">Highscores</button>
+        </div>
       </section>
     </main>
+    <dialog class="highscores" aria-labelledby="scores-title">
+      <form method="dialog">
+        <h2 id="scores-title">Highscores</h2>
+        <button aria-label="Close highscores" autofocus>×</button>
+      </form>
+      <label>Board size
+        <select id="score-size">
+          <option value="4x4">16 cards</option>
+          <option value="4x6">24 cards</option>
+          <option value="6x6">36 cards</option>
+        </select>
+      </label>
+      <table>
+        <caption>Top 5 · Fewest moves, then fastest time</caption>
+        <thead><tr><th>Rank</th><th>Player</th><th>Moves</th><th>Time</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="highscores__empty">Finish a single-player round to set your first score!</p>
+      <p class="highscores__note">Single player · Saved in this browser</p>
+    </dialog>
   </body>
 </html>

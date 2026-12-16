@@ -1,6 +1,7 @@
 import { createDeck } from "./cards";
 import { GAME, GAME_OVER, HOME_BUTTON, QUIT_DIALOG, WINNER, WINNER_TITLE } from "./elements";
 import { getGameSettings, type GameSettings } from "./settings";
+import { beginTurn, countMove, finishStats, resetStats, soloName, stopClock } from "./round-stats";
 
 const BOARD: HTMLElement = document.querySelector<HTMLElement>(".game__board")!;
 const STATUS: HTMLElement = document.querySelector<HTMLElement>(".game__status")!;
@@ -50,11 +51,21 @@ function updateWinnerScreen(color: string | null): void {
   }
 }
 
-/** Shows the final scores for a short time after every round. */
+/** Shows the solo player's name after finding all pairs. */
+function showSoloResult(): void {
+  WINNER.querySelector("p")!.textContent = "All pairs found!";
+  WINNER_TITLE.textContent = soloName();
+}
+
+/** Opens solo results directly and shows the scores first for two players. */
 function showFinalScore(): void {
-  updateFinalScore();
   stopGame();
   GAME.hidden = true;
+  if (GAME.dataset.mode === "solo") {
+    showResult();
+    return;
+  }
+  updateFinalScore();
   GAME_OVER.hidden = false;
   GAME_OVER.querySelector("h2")?.focus();
   window.setTimeout(showResult, SCORE_DURATION_MS);
@@ -63,8 +74,11 @@ function showFinalScore(): void {
 /** Slides the result over the scores unless the player prefers less motion. */
 function showResult(): void {
   updateWinnerScreen(getWinner());
+  WINNER.dataset.mode = GAME.dataset.mode;
+  if (GAME.dataset.mode === "solo") showSoloResult();
   WINNER.hidden = false;
   WINNER_TITLE.focus({ preventScroll: true });
+  if (GAME_OVER.hidden) return;
   const SLIDE: Animation | undefined = WINNER.getAnimations()[0];
   if (SLIDE) SLIDE.finished.then(hideScore, hideScore);
   else hideScore();
@@ -89,12 +103,17 @@ function allPairsFound(): boolean {
 
 /** Keeps the last pair visible before showing the result. */
 function finishRound(): void {
-  STATUS.textContent = "Game over";
+  finishStats();
+  STATUS.textContent = GAME.dataset.mode === "solo" ? "All pairs found!" : "Game over";
   afterTurn(showFinalScore, LAST_PAIR_DELAY_MS);
 }
 
 /** Shows whose turn it is. */
 function showCurrentPlayer(): void {
+  if (GAME.dataset.mode === "solo") {
+    STATUS.textContent = "Single player";
+    return;
+  }
   const PLAYER_NAME: HTMLSpanElement = document.createElement("span");
   PLAYER_NAME.className = "game__player";
   PLAYER_NAME.dataset.player = player;
@@ -142,6 +161,7 @@ function afterTurn(action: () => void, delay: number): void {
  */
 function selectCard(card: HTMLButtonElement): void {
   if (flipTimer !== undefined || card.classList.contains("card--open")) return;
+  beginTurn();
   turnCard(card, true);
 
   if (firstCard === null) {
@@ -161,6 +181,7 @@ function selectCard(card: HTMLButtonElement): void {
  * @param card - The second card to check for a match.
  */
 function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): void {
+  countMove(player);
   if (previous.dataset.motif === card.dataset.motif) {
     points[player]++;
     previous.disabled = true;
@@ -182,8 +203,10 @@ function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): voi
 function hidePair(previous: HTMLButtonElement, card: HTMLButtonElement): void {
   turnCard(previous, false);
   turnCard(card, false);
-  player = player === "blue" ? "orange" : "blue";
-  showCurrentPlayer();
+  if (GAME.dataset.mode === "duo") {
+    player = player === "blue" ? "orange" : "blue";
+    showCurrentPlayer();
+  }
 }
 
 /**
@@ -223,14 +246,14 @@ function addCard(folder: string, motif: string, number: number): void {
 /** Starts a new round with the chosen settings. */
 export function startGame(): void {
   const SETTINGS: GameSettings = getGameSettings();
-  const DECK: string[] = createDeck(SETTINGS);
+  resetStats(SETTINGS);
+  GAME.dataset.mode = SETTINGS.mode;
   const FOLDER: string = `./images/cards/${SETTINGS.theme}/`;
   player = SETTINGS.player;
   points = { blue: 0, orange: 0 };
   GAME.dataset.theme = SETTINGS.theme;
   BOARD.dataset.size = SETTINGS.boardSize;
-  BOARD.replaceChildren();
-  DECK.forEach((motif, index) => addCard(FOLDER, motif, index + 1));
+  createDeck(SETTINGS).forEach((motif, index) => addCard(FOLDER, motif, index + 1));
   updateScores();
   showCurrentPlayer();
   BOARD.querySelector("button")?.focus();
@@ -238,6 +261,7 @@ export function startGame(): void {
 
 /** Cancels the timer and clears the board. */
 export function stopGame(): void {
+  stopClock();
   window.clearTimeout(flipTimer);
   flipTimer = undefined;
   firstCard = null;

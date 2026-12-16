@@ -1,6 +1,7 @@
 import { START } from "./elements";
 
 export interface GameSettings {
+  mode: "solo" | "duo";
   theme: "code-vibes" | "gaming" | "da-projects" | "food";
   player: "blue" | "orange";
   boardSize: "4x4" | "4x6" | "6x6";
@@ -43,19 +44,28 @@ function getPlayer(): GameSettings["player"] {
 }
 
 /** Reads the board size. */
-function getBoardSize(): GameSettings["boardSize"] {
+export function getBoardSize(): GameSettings["boardSize"] {
   const BOARD_SIZE: string = selectedValue("board-size");
   if (BOARD_SIZE !== "4x4" && BOARD_SIZE !== "4x6" && BOARD_SIZE !== "6x6") {
-    throw new Error("Unbekannte Spielfeldgröße");
+    throw new Error("Unbekannte SpielfeldgrÃ¶ÃŸe");
   }
   return BOARD_SIZE;
 }
 
-/** Checks all three choices before starting a game. */
+/** Reads the selected game mode. */
+function getMode(): GameSettings["mode"] | null {
+  const MODE = selectedOption("mode")?.value;
+  return MODE === "solo" || MODE === "duo" ? MODE : null;
+}
+
+/** Checks the choices before starting a game. */
 export function getGameSettings(): GameSettings {
   const THEME: string = selectedValue("theme");
   if (!isTheme(THEME)) throw new Error("Unbekanntes Spielthema");
-  return { theme: THEME, player: getPlayer(), boardSize: getBoardSize() };
+  const MODE = getMode();
+  if (!MODE) throw new Error("Spielmodus fehlt");
+  const PLAYER: GameSettings["player"] = MODE === "duo" ? getPlayer() : "blue";
+  return { mode: MODE, theme: THEME, player: PLAYER, boardSize: getBoardSize() };
 }
 
 /**
@@ -73,6 +83,17 @@ const HINT: HTMLElement = document.querySelector<HTMLElement>(".settings__hint")
 const THEME_TEXT: Element = document.querySelector(".settings__theme")!;
 const PLAYER_TEXT: Element = document.querySelector(".settings__player")!;
 const SIZE_TEXT: Element = document.querySelector(".settings__size")!;
+const SOLO_NAME: HTMLInputElement = document.querySelector<HTMLInputElement>("#name-solo")!;
+
+/** Shows the fields for this mode and checks if a name is needed. */
+function updatePlayerFields(): void {
+  const MODE = getMode();
+  const SOLO: boolean = MODE === "solo";
+  document.getElementById("starting-player")!.hidden = MODE !== "duo";
+  document.getElementById("solo-name")!.hidden = !SOLO;
+  SOLO_NAME.required = SOLO;
+  START.disabled = !MODE || !selectedOption("theme") || (SOLO && !SOLO_NAME.value.trim());
+}
 
 /**
  * Shows the theme image or the Memory cover.
@@ -121,9 +142,10 @@ function updateSettings(): void {
   const SIZE: HTMLInputElement | null = selectedOption("board-size");
   highlightOptions();
   previewTheme(CHOICE);
-  START.disabled = !CHOICE || !PLAYER || !SIZE;
+  updatePlayerFields();
   THEME_TEXT.textContent = CHOICE && isTheme(CHOICE.value) ? THEME_NAMES[CHOICE.value] : "Game theme";
-  PLAYER_TEXT.textContent = getPlayerLabel(PLAYER);
+  PLAYER_TEXT.textContent = getMode() === "duo" ? getPlayerLabel(PLAYER) : "Game mode";
+  if (getMode() === "solo") PLAYER_TEXT.textContent = "Solo";
   SIZE_TEXT.textContent = SIZE ? `Board-${CARD_COUNTS[getBoardSize()]} Cards` : "Board size";
 }
 
@@ -147,6 +169,8 @@ export function initSettings(): void {
   if (!FORM) return;
 
   OPTIONS.forEach(enableHover);
+  SOLO_NAME.addEventListener("input", updatePlayerFields);
+  FORM.addEventListener("submit", event => event.preventDefault());
   FORM.querySelectorAll(".settings__group").forEach(group => {
     group.addEventListener("pointerleave", updateSettings);
   });

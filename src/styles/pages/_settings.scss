@@ -5,7 +5,7 @@ html:has(.settings:not([hidden])) {
 }
 
 .settings {
-  max-width: 82rem;
+  max-width: 74rem;
   margin: 0 auto;
   padding: 1.5rem 3rem 2rem;
   color: a.$color-dark;
@@ -37,7 +37,7 @@ html:has(.settings:not([hidden])) {
 
   &__details {
     container-type: inline-size;
-    @include a.flex($justify: space-between, $direction: column, $gap: 2.75rem);
+    @include a.flex($justify: space-between, $align: flex-end, $direction: column, $gap: 2.75rem);
     width: 41.25rem;
     min-width: 0;
   }
@@ -46,7 +46,7 @@ html:has(.settings:not([hidden])) {
     @include a.flex;
     position: relative;
     container-type: inline-size;
-    width: min(100%, 28.75rem);
+    width: min(100%, 32.8125rem);
     aspect-ratio: 460 / 412;
     border-radius: 1rem;
     background: #f6f6f6;
@@ -69,7 +69,7 @@ html:has(.settings:not([hidden])) {
   }
 
   &__options {
-    @include a.flex($justify: space-between, $align: flex-start, $direction: column, $gap: 3.5rem);
+    @include a.flex($justify: flex-start, $align: flex-start, $direction: column, $gap: 1.75rem);
     width: min(100%, 20rem);
     flex-shrink: 0;
   }
@@ -207,6 +207,10 @@ html:has(.settings:not([hidden])) {
   @include a.respond(start, tablet) {
     padding: 1.5rem 1rem;
 
+    &__preview {
+      max-width: 28.75rem;
+    }
+
     &__form {
       flex-direction: column;
     }
@@ -214,6 +218,7 @@ html:has(.settings:not([hidden])) {
     &__details {
       width: 100%;
       align-self: center;
+      align-items: center;
       gap: 1.5rem;
     }
 
