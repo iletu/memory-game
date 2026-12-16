@@ -1,7 +1,7 @@
 import { createDeck } from "./cards";
 import { GAME, GAME_OVER, HOME_BUTTON, QUIT_DIALOG, WINNER, WINNER_TITLE } from "./elements";
-import { getGameSettings, type GameSettings } from "./settings";
-import { beginTurn, countMove, finishStats, resetStats, soloName, stopClock } from "./round-stats";
+import { PREVIEW_SECONDS, getGameSettings, type GameSettings } from "./settings";
+import { beginTurn, countMove, finishStats, remainingMoves, resetStats, soloName, stopClock } from "./round-stats";
 
 const BOARD: HTMLElement = document.querySelector<HTMLElement>(".game__board")!;
 const STATUS: HTMLElement = document.querySelector<HTMLElement>(".game__status")!;
@@ -15,6 +15,7 @@ const MISMATCH_DELAY_MS: number = 1000;
 let player: GameSettings["player"] = "blue";
 let points: Record<GameSettings["player"], number> = { blue: 0, orange: 0 };
 let firstCard: HTMLButtonElement | null = null;
+let previewTimer: number | undefined;
 let flipTimer: number | undefined;
 
 /** Returns the winner's color or null if the game ends in a draw. */
@@ -57,14 +58,24 @@ function showSoloResult(): void {
   WINNER_TITLE.textContent = soloName();
 }
 
+/** Shows the challenge result and offers another round. */
+function showChallengeResult(): void {
+  const WON: boolean = allPairsFound();
+  WINNER.querySelector("p")!.textContent = WON ? "All pairs found!" : "No moves left";
+  WINNER_TITLE.textContent = WON ? "Challenge completed!" : "Challenge failed!";
+  WINNER.classList.remove("winner--draw");
+  WINNER.dataset.player = WON ? "Blue" : "Orange";
+}
+
 /** Opens solo results directly and shows the scores first for two players. */
 function showFinalScore(): void {
-  stopGame();
   GAME.hidden = true;
-  if (GAME.dataset.mode === "solo") {
+  if (GAME.dataset.mode !== "duo") {
     showResult();
+    stopGame();
     return;
   }
+  stopGame();
   updateFinalScore();
   GAME_OVER.hidden = false;
   GAME_OVER.querySelector("h2")?.focus();
@@ -75,10 +86,20 @@ function showFinalScore(): void {
 function showResult(): void {
   updateWinnerScreen(getWinner());
   WINNER.dataset.mode = GAME.dataset.mode;
+  const CHALLENGE: boolean = GAME.dataset.mode === "challenge";
+  document.getElementById("retry")!.hidden = !CHALLENGE;
+  WINNER.querySelector<HTMLElement>(".scores-link")!.hidden = CHALLENGE;
+  WINNER_TITLE.setAttribute("aria-describedby", CHALLENGE ? "result-stats" : "final-scores");
+  if (CHALLENGE) showChallengeResult();
   if (GAME.dataset.mode === "solo") showSoloResult();
   WINNER.hidden = false;
   WINNER_TITLE.focus({ preventScroll: true });
   if (GAME_OVER.hidden) return;
+  waitForSlide();
+}
+
+/** Keeps the scores under the winner until the slide ends. */
+function waitForSlide(): void {
   const SLIDE: Animation | undefined = WINNER.getAnimations()[0];
   if (SLIDE) SLIDE.finished.then(hideScore, hideScore);
   else hideScore();
@@ -104,7 +125,8 @@ function allPairsFound(): boolean {
 /** Keeps the last pair visible before showing the result. */
 function finishRound(): void {
   finishStats();
-  STATUS.textContent = GAME.dataset.mode === "solo" ? "All pairs found!" : "Game over";
+  STATUS.textContent = allPairsFound() ? "All pairs found!" : "No moves left";
+  if (GAME.dataset.mode === "duo") STATUS.textContent = "Game over";
   afterTurn(showFinalScore, LAST_PAIR_DELAY_MS);
 }
 
@@ -187,10 +209,11 @@ function compareCards(previous: HTMLButtonElement, card: HTMLButtonElement): voi
     previous.disabled = true;
     card.disabled = true;
     updateScores();
-    if (allPairsFound()) finishRound();
+    if (allPairsFound() || outOfMoves()) finishRound();
     return;
   }
 
+  if (outOfMoves()) return finishRound();
   afterTurn(() => hidePair(previous, card), MISMATCH_DELAY_MS);
 }
 
@@ -243,18 +266,38 @@ function addCard(folder: string, motif: string, number: number): void {
   BOARD.append(NEW_CARD);
 }
 
+/** Checks the move limit only in challenge mode. */
+function outOfMoves(): boolean {
+  return GAME.dataset.mode === "challenge" && remainingMoves() === 0;
+}
+
+/**
+ * Shows all cards and locks them until the countdown ends.
+ * @param seconds - Time to memorize the cards.
+ */
+function previewCards(seconds: number): void {
+  const OPEN: boolean = seconds > 0;
+  BOARD.querySelectorAll("button").forEach(card => {
+    turnCard(card, OPEN);
+    card.disabled = OPEN;
+  });
+  STATUS.textContent = OPEN ? "Memorize: " + seconds + "s" : "Challenge";
+  if (OPEN) previewTimer = window.setTimeout(() => previewCards(seconds - 1), 1000);
+  else if (!QUIT_DIALOG.open) BOARD.querySelector("button")?.focus();
+}
+
 /** Starts a new round with the chosen settings. */
 export function startGame(): void {
   const SETTINGS: GameSettings = getGameSettings();
   resetStats(SETTINGS);
   GAME.dataset.mode = SETTINGS.mode;
-  const FOLDER: string = `./images/cards/${SETTINGS.theme}/`;
   player = SETTINGS.player;
   points = { blue: 0, orange: 0 };
   GAME.dataset.theme = SETTINGS.theme;
   BOARD.dataset.size = SETTINGS.boardSize;
-  createDeck(SETTINGS).forEach((motif, index) => addCard(FOLDER, motif, index + 1));
+  createDeck(SETTINGS).forEach((motif, index) => addCard(`./images/cards/${SETTINGS.theme}/`, motif, index + 1));
   updateScores();
+  if (SETTINGS.mode === "challenge") return previewCards(PREVIEW_SECONDS[SETTINGS.boardSize]);
   showCurrentPlayer();
   BOARD.querySelector("button")?.focus();
 }
@@ -262,6 +305,7 @@ export function startGame(): void {
 /** Cancels the timer and clears the board. */
 export function stopGame(): void {
   stopClock();
+  window.clearTimeout(previewTimer);
   window.clearTimeout(flipTimer);
   flipTimer = undefined;
   firstCard = null;

@@ -1,7 +1,7 @@
 import { START } from "./elements";
 
 export interface GameSettings {
-  mode: "solo" | "duo";
+  mode: "solo" | "duo" | "challenge";
   theme: "code-vibes" | "gaming" | "da-projects" | "food";
   player: "blue" | "orange";
   boardSize: "4x4" | "4x6" | "6x6";
@@ -52,10 +52,20 @@ export function getBoardSize(): GameSettings["boardSize"] {
   return BOARD_SIZE;
 }
 
+export const PREVIEW_SECONDS: Record<GameSettings["boardSize"], number> = { "4x4": 5, "4x6": 8, "6x6": 12 };
+
+/**
+ * Adds two extra moves to the number of pairs.
+ * @param size - The selected board size.
+ */
+export function moveLimit(size: GameSettings["boardSize"]): number {
+  return CARD_COUNTS[size] / 2 + 2;
+}
+
 /** Reads the selected game mode. */
 function getMode(): GameSettings["mode"] | null {
   const MODE = selectedOption("mode")?.value;
-  return MODE === "solo" || MODE === "duo" ? MODE : null;
+  return MODE === "solo" || MODE === "duo" || MODE === "challenge" ? MODE : null;
 }
 
 /** Checks the choices before starting a game. */
@@ -91,6 +101,10 @@ function updatePlayerFields(): void {
   const SOLO: boolean = MODE === "solo";
   document.getElementById("starting-player")!.hidden = MODE !== "duo";
   document.getElementById("solo-name")!.hidden = !SOLO;
+  const INFO: HTMLElement = document.getElementById("challenge-info")!;
+  const SIZE: GameSettings["boardSize"] = getBoardSize();
+  INFO.hidden = MODE !== "challenge";
+  INFO.textContent = PREVIEW_SECONDS[SIZE] + "s to memorize · " + moveLimit(SIZE) + " moves";
   SOLO_NAME.required = SOLO;
   START.disabled = !MODE || !selectedOption("theme") || (SOLO && !SOLO_NAME.value.trim());
 }
@@ -146,6 +160,7 @@ function updateSettings(): void {
   THEME_TEXT.textContent = CHOICE && isTheme(CHOICE.value) ? THEME_NAMES[CHOICE.value] : "Game theme";
   PLAYER_TEXT.textContent = getMode() === "duo" ? getPlayerLabel(PLAYER) : "Game mode";
   if (getMode() === "solo") PLAYER_TEXT.textContent = "Solo";
+  if (getMode() === "challenge") PLAYER_TEXT.textContent = "Challenge";
   SIZE_TEXT.textContent = SIZE ? `Board-${CARD_COUNTS[getBoardSize()]} Cards` : "Board size";
 }
 
@@ -157,10 +172,25 @@ function updateSettings(): void {
 function enableHover(input: HTMLInputElement): void {
   const LABEL: HTMLLabelElement = input.closest("label")!;
   LABEL.addEventListener("pointerenter", event => {
-    if (event.pointerType !== "mouse") return;
+    if (input.disabled || event.pointerType !== "mouse") return;
     highlightOptions(input);
     if (input.name === "theme") previewTheme(input);
   });
+}
+
+/** Disables the largest board on phones in both orientations. */
+function initBoardSizes(): void {
+  const PHONE: MediaQueryList = window.matchMedia("(max-width: 480px), (max-height: 480px)");
+  const LARGE: HTMLInputElement = document.querySelector<HTMLInputElement>('input[value="6x6"]')!;
+  const MEDIUM: HTMLInputElement = document.querySelector<HTMLInputElement>('input[value="4x6"]')!;
+  /** Keeps a valid board selected when the window changes size. */
+  function updateBoardSize(): void {
+    LARGE.disabled = PHONE.matches;
+    if (LARGE.disabled && LARGE.checked) MEDIUM.checked = true;
+    updateSettings();
+  }
+  PHONE.addEventListener("change", updateBoardSize);
+  updateBoardSize();
 }
 
 /** Shows the current choices and listens for changes. */
@@ -174,6 +204,6 @@ export function initSettings(): void {
   FORM.querySelectorAll(".settings__group").forEach(group => {
     group.addEventListener("pointerleave", updateSettings);
   });
-  updateSettings();
+  initBoardSizes();
   FORM.addEventListener("change", updateSettings);
 }

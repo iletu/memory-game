@@ -1,5 +1,5 @@
 import { bestTime, formatTime, saveScore } from "./highscores";
-import { CARD_COUNTS, type GameSettings } from "./settings";
+import { CARD_COUNTS, moveLimit, type GameSettings } from "./settings";
 
 type Player = GameSettings["player"];
 const SECOND_MS: number = 1000;
@@ -7,7 +7,7 @@ const LIVE: HTMLElement = document.getElementById("live-stats")!;
 const RESULT: HTMLElement = document.getElementById("result-stats")!;
 const CLOCK: HTMLTimeElement = LIVE.querySelector("time")!;
 let boardSize: GameSettings["boardSize"];
-let solo: boolean = false;
+let mode: GameSettings["mode"];
 let target: number | null = null;
 let startedAt: number | null = null;
 let timer: number | undefined;
@@ -59,10 +59,20 @@ function targetLabel(): string {
   return "Best · " + formatTime(target);
 }
 
+/** Returns the number of moves left in the challenge. */
+export function remainingMoves(): number {
+  return moveLimit(boardSize) - moves.blue;
+}
+
 /** Shows the moves and either the best time or the second player. */
 function updateMoves(): void {
+  if (mode === "challenge") {
+    LIVE.querySelector("span:first-child")!.textContent = "Moves: " + moves.blue + " / " + moveLimit(boardSize);
+    LIVE.querySelector("span:last-child")!.textContent = remainingMoves() + " left";
+    return;
+  }
   LIVE.querySelector("span:first-child")!.textContent = moveLabel("blue");
-  LIVE.querySelector("span:last-child")!.textContent = solo ? targetLabel() : moveLabel("orange");
+  LIVE.querySelector("span:last-child")!.textContent = mode === "solo" ? targetLabel() : moveLabel("orange");
 }
 
 /**
@@ -72,11 +82,11 @@ function updateMoves(): void {
 export function resetStats(settings: GameSettings): void {
   stopClock();
   boardSize = settings.boardSize;
-  solo = settings.mode === "solo";
-  target = solo ? bestTime(boardSize) : null;
+  mode = settings.mode;
+  target = mode === "solo" ? bestTime(boardSize) : null;
   startedAt = null;
   moves = { blue: 0, orange: 0 };
-  blueName = solo ? SOLO_INPUT.value.trim() : "Blue";
+  blueName = mode === "solo" ? SOLO_INPUT.value.trim() : "Blue";
   document.getElementById("storage-warning")!.hidden = true;
   updateClock();
   updateMoves();
@@ -101,7 +111,7 @@ export function finishStats(): void {
   stopClock();
   const SECONDS: number = updateClock();
   RESULT.replaceChildren(...Array.from(LIVE.children, child => child.cloneNode(true)));
-  if (!solo) return;
+  if (mode !== "solo") return;
   const MIN_MOVES: number = CARD_COUNTS[boardSize] / 2;
   RESULT.querySelector("span:first-child")!.append("\nMinimum: " + MIN_MOVES + " moves");
   if (target === null || SECONDS < target) {

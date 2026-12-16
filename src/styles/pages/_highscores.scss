@@ -33,7 +33,11 @@
 .settings__players {
   width: 100%;
   // Platz für die längste Auswahl mit „Who starts?“ freihalten.
-  min-height: 13.125rem;
+  min-height: 15.375rem;
+
+  @include a.respond(start, tablet) {
+    min-height: 0;
+  }
 }
 .settings__form [hidden] { display: none; }
 .settings__legend { margin-bottom: 0.875rem; }
@@ -176,26 +180,40 @@
   &__note { color: #646464; font-size: 0.875rem; }
 }
 
-[data-mode="solo"] .round-stats span:first-child {
+:is([data-mode="solo"], [data-mode="challenge"]) .round-stats span:first-child {
   white-space: pre-line;
 }
 
-[data-mode="solo"] .round-stats span::before,
-#game[data-mode="solo"] .game__orange,
-#game[data-mode="solo"] .game__name {
+:is([data-mode="solo"], [data-mode="challenge"]) .round-stats span::before,
+#game:is([data-mode="solo"], [data-mode="challenge"]) .game__orange,
+#game:is([data-mode="solo"], [data-mode="challenge"]) .game__name {
   display: none;
 }
 
-[data-mode="solo"] #blue-score::before {
+:is([data-mode="solo"], [data-mode="challenge"]) #blue-score::before {
   content: "Pairs: ";
 }
 
-#winner[data-mode="solo"] {
+#winner:is([data-mode="solo"], [data-mode="challenge"]) {
   animation: none;
 }
 
-#winner[data-mode="solo"] h2 {
+#winner:is([data-mode="solo"], [data-mode="challenge"]) h2 {
   max-width: 100%;
   overflow-wrap: anywhere;
   text-transform: none;
+}
+
+#challenge-info {
+  margin-left: 4.75rem;
+  color: #595959;
+  @include a.respond(start, tablet) { margin-left: 3rem; }
+}
+
+#winner[data-mode="challenge"] h2 {
+  font-size: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+#winner[data-mode="challenge"] .winner__icon {
+  display: none;
 }

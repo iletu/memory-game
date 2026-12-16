@@ -93,14 +93,14 @@
               </label>
             </fieldset>
 
-            <!-- Choose play mode -->
+            <!-- Game mode -->
             <div class="settings__players">
               <fieldset class="settings__group">
                 <legend class="settings__legend">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <g stroke="#00d9b8"><circle cx="12" cy="5" r="4"/><path d="M6 10h12M9 10q0 5-5 8v4h16v-4q-5-3-5-8"/></g>
                   </svg>
-                  Choose play mode
+                  Game mode
                 </legend>
 
                 <label class="settings__option">
@@ -111,6 +111,11 @@
                   <input id="name-solo" maxlength="16" placeholder=" " autocomplete="off" />
                   <label for="name-solo">Enter your name for the Highscores</label>
                 </div>
+                <label class="settings__option">
+                  <input type="radio" name="mode" value="challenge" />
+                  <span>Challenge mode</span>
+                </label>
+                <small id="challenge-info" hidden></small>
                 <label class="settings__option">
                   <input type="radio" name="mode" value="duo" />
                   <span>Two players</span>
@@ -198,6 +203,7 @@
         <div class="round-stats" id="result-stats"></div>
         <p id="storage-warning" hidden>Scores are only available until you reload this page.</p>
         <div class="winner__actions">
+          <button type="button" id="retry" hidden>Try again</button>
           <button type="button" id="back-home">Home</button>
           <button type="button" class="scores-link">Highscores</button>
         </div>

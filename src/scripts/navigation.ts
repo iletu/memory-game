@@ -30,6 +30,7 @@ function askToQuit(): void {
 /** Opens the board and starts a new round. */
 function showGame(): void {
   if (!SETTINGS) return;
+  WINNER.hidden = true;
   SETTINGS.hidden = true;
   GAME.hidden = false;
   startGame();
@@ -55,6 +56,7 @@ function confirmQuit(): void {
 export function initNavigation(): void {
   HOME_BUTTON.addEventListener("click", showHome);
   PLAY_BUTTON?.addEventListener("click", showSettings);
+  document.getElementById("retry")?.addEventListener("click", showGame);
   START.addEventListener("click", showGame);
   document.querySelector(".game__exit")?.addEventListener("click", askToQuit);
   BACK_BUTTON.addEventListener("click", () => QUIT_DIALOG.close());
